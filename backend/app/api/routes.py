@@ -6,6 +6,7 @@ from app.api.routers.shipping import shipping_router
 from app.api.routers.order import order_router
 from app.api.routers.payment import payment_router
 from app.api.routers.admin import admin_router
+from app.api.routers.content import content_router
 
 master_router = APIRouter(prefix="/api")
 
@@ -18,3 +19,4 @@ master_router.include_router(shipping_router, prefix="/shippings", tags=["Shippi
 master_router.include_router(order_router, prefix="/orders", tags=["Orders"])
 master_router.include_router(payment_router, prefix="/payments", tags=["Payments"])
 master_router.include_router(admin_router, prefix="/admin", tags=["Admin"])
+master_router.include_router(content_router, tags=["Content"])

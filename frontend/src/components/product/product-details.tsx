@@ -42,15 +42,21 @@ export default function ProductDetails({
     "idle",
   );
   const { user } = useAuth();
-  const { addItem } = useCart();
+  const { addItem, cart } = useCart();
   const router = useRouter();
 
-  const isOutOfStock = product ? product.stock_quantity === 0 : false;
+  const stock = product?.stock_quantity ?? 0;
+  const inCart = product
+    ? (cart?.items.find((item) => item.product_id === product.id)?.quantity ?? 0)
+    : 0;
+  const availableStock = Math.max(0, stock - inCart);
+  const isOutOfStock = product ? stock === 0 : false;
+  const canAdd = Boolean(product) && !isOutOfStock && availableStock > 0;
 
   const handleQuantityChange = (type: "inc" | "dec") => {
     if (type === "dec" && quantity > 1) {
       setQuantity((prev) => prev - 1);
-    } else if (type === "inc" && product && quantity < product.stock_quantity) {
+    } else if (type === "inc" && quantity < availableStock) {
       setQuantity((prev) => prev + 1);
     }
   };
@@ -58,13 +64,16 @@ export default function ProductDetails({
   const handleAddToCart = async (redirectToCart: boolean) => {
     if (!product || addState === "adding") return;
 
+    const quantityToAdd = Math.min(quantity, availableStock);
+    if (quantityToAdd <= 0) return;
+
     if (!user) {
       router.push("/login");
       return;
     }
 
     setAddState("adding");
-    const added = await addItem(product.id, quantity);
+    const added = await addItem(product.id, quantityToAdd);
 
     if (!added) {
       setAddState("error");
@@ -76,6 +85,7 @@ export default function ProductDetails({
       return;
     }
 
+    setQuantity(1);
     setAddState("added");
     window.setTimeout(() => setAddState("idle"), 1600);
   };
@@ -173,7 +183,9 @@ export default function ProductDetails({
                 <>
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   <span className="text-sm font-medium text-emerald-600">
-                    In Stock ({product.stock_quantity} units available)
+                    {availableStock > 0
+                      ? `In Stock (${availableStock} units available)`
+                      : "All available units are already in your cart"}
                   </span>
                 </>
               ) : (
@@ -223,7 +235,7 @@ export default function ProductDetails({
                       size="icon"
                       className="h-9 w-9 rounded-l-none"
                       onClick={() => handleQuantityChange("inc")}
-                      disabled={quantity >= product.stock_quantity}
+                      disabled={quantity >= availableStock}
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </Button>
@@ -235,7 +247,7 @@ export default function ProductDetails({
                     size="lg"
                     className="flex-1 gap-2 font-semibold"
                     onClick={() => void handleAddToCart(false)}
-                    disabled={addState === "adding"}
+                    disabled={addState === "adding" || !canAdd}
                   >
                     {addState === "adding" ? (
                       <Loader2 className="h-5 w-5 animate-spin" />
@@ -255,7 +267,7 @@ export default function ProductDetails({
                     variant="outline"
                     className="flex-1 font-semibold"
                     onClick={() => void handleAddToCart(true)}
-                    disabled={addState === "adding"}
+                    disabled={addState === "adding" || !canAdd}
                   >
                     Buy Now
                   </Button>
@@ -265,6 +277,14 @@ export default function ProductDetails({
                   <p className="flex items-center gap-1.5 text-xs font-medium text-destructive">
                     <AlertCircle className="h-3.5 w-3.5" />
                     Could not add to cart. Please try again.
+                  </p>
+                )}
+
+                {!canAdd && addState !== "adding" && (
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    You already have all available stock of this item in your
+                    cart.
                   </p>
                 )}
               </div>

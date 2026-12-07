@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Menu, Phone } from "lucide-react";
-// import { categories } from "@/data/categories";
+import { useState } from "react";
+import { ChevronDown, Loader2, Menu, Phone } from "lucide-react";
+
+import { useGetCategoriesQuery } from "@/redux/services/categoryApi";
 import { cn } from "@/lib/utils";
 import { mainNavLinks } from "@/lib/types/nav-links";
 
 export function NavBar() {
+  const [showCategories, setShowCategories] = useState(false);
+  const { data: categories = [], isLoading, isError } = useGetCategoriesQuery();
+
   return (
     <div className="hidden border-y border-border bg-background lg:block">
       <div className="container relative flex items-center justify-between">
@@ -14,30 +19,53 @@ export function NavBar() {
           <div className="relative">
             <button
               type="button"
+              onClick={() => setShowCategories((value) => !value)}
+              aria-expanded={showCategories}
+              aria-haspopup="true"
               className="flex h-[50px] items-center gap-2.5 rounded-md bg-primary px-6 font-heading text-sm font-bold text-primary-foreground shadow-sm"
             >
               <Menu className="size-4" />
               Browse All Categories
-              <ChevronDown className="size-3" />
+              <ChevronDown
+                className={cn(
+                  "size-3 transition-transform",
+                  showCategories && "rotate-180",
+                )}
+              />
             </button>
 
-            {/* {showCategories && (
+            {showCategories && (
               <div className="absolute left-0 top-full z-40 w-72 rounded-md border border-border bg-popover py-2 shadow-lg">
-                {categories.map((category) => (
-                  <Link
-                    key={category.id}
-                    href={`/categories/${category.slug}`}
-                    className="flex items-center justify-between px-5 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <span aria-hidden>{category.icon}</span>
-                      {category.name}
-                    </span>
-                    <span className="text-xs">{category.productCount}</span>
-                  </Link>
-                ))}
+                {isLoading ? (
+                  <p className="flex items-center gap-2 px-5 py-3 text-sm text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin" />
+                    Loading categories…
+                  </p>
+                ) : isError ? (
+                  <p className="px-5 py-3 text-sm text-destructive">
+                    Could not load categories.
+                  </p>
+                ) : categories.length === 0 ? (
+                  <p className="px-5 py-3 text-sm text-muted-foreground">
+                    No categories yet.
+                  </p>
+                ) : (
+                  categories.map((category) => (
+                    <Link
+                      key={category.id}
+                      href={`/shop?category=${encodeURIComponent(category.slug)}`}
+                      onClick={() => setShowCategories(false)}
+                      className="flex items-center justify-between px-5 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
+                    >
+                      <span className="truncate">{category.name}</span>
+                      <span aria-hidden className="text-xs">
+                        →
+                      </span>
+                    </Link>
+                  ))
+                )}
               </div>
-            )} */}
+            )}
           </div>
         </div>
 

@@ -23,15 +23,19 @@ export default function ProductDetailsPage() {
     data: relatedProducts,
     isLoading: relatedProductsLoading,
     isError: relatedProductsError,
-  } = useGetProductsQuery({
-    categories: categorySlugs,
-    limit: 11,
-    page: 1,
-  });
-
-  const relatedItems = relatedProducts?.items?.filter(
-    (item) => item?.id !== product?.id,
+  } = useGetProductsQuery(
+    {
+      categories: categorySlugs,
+      // Fetch one extra so we still have a full row after removing this product.
+      limit: 9,
+      page: 1,
+    },
+    { skip: !product },
   );
+
+  const relatedItems = relatedProducts?.items
+    ?.filter((item) => item?.id !== product?.id)
+    .slice(0, 8);
 
   return (
     <>

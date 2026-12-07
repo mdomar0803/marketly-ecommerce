@@ -9,6 +9,8 @@ import { CheckCircle2, ChevronDown, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { submitContactMessage } from "@/lib/content-api";
 import { cn } from "@/lib/utils";
 
 const subjects = [
@@ -38,6 +40,7 @@ const fieldClasses =
 
 export function ContactForm() {
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -55,11 +58,25 @@ export function ContactForm() {
   });
 
   const onSubmit = async (data: ContactFormData) => {
-    // No contact endpoint exists yet — confirm locally and wire this up
-    // to the API when the backend exposes a messages route.
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    reset();
-    setSentTo(data.name);
+    setServerError(null);
+
+    try {
+      await submitContactMessage({
+        name: data.name.trim(),
+        email: data.email.trim(),
+        subject: data.subject,
+        message: data.message.trim(),
+      });
+      reset();
+      setSentTo(data.name);
+    } catch (error) {
+      setServerError(
+        getApiErrorMessage(
+          error,
+          "We could not send your message. Please try again.",
+        ),
+      );
+    }
   };
 
   if (sentTo) {
@@ -86,6 +103,15 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      {serverError && (
+        <div
+          role="alert"
+          className="rounded-md bg-destructive/15 p-3 text-xs font-medium text-destructive"
+        >
+          {serverError}
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label

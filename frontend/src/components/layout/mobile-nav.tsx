@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, Menu, Package, UserRound } from "lucide-react";
+import { LayoutDashboard, Loader2, Menu, Package, UserRound } from "lucide-react";
 
 import { mainNavLinks } from "@/lib/types/nav-links";
 import { useAuth } from "@/context/auth-context";
+import { useGetCategoriesQuery } from "@/redux/services/categoryApi";
 
 import {
   Sheet,
@@ -18,6 +19,11 @@ import { Separator } from "@/components/ui/separator";
 
 export function MobileNav() {
   const { user } = useAuth();
+  const {
+    data: categories = [],
+    isLoading: categoriesLoading,
+    isError: categoriesError,
+  } = useGetCategoriesQuery();
 
   return (
     <Sheet>
@@ -96,22 +102,36 @@ export function MobileNav() {
           <h4 className="mb-2 font-heading text-sm font-bold text-foreground">
             Shop by category
           </h4>
-          {/* <nav className="flex flex-col gap-1">
-            {categories.map((category) => (
-              <SheetClose asChild key={category.id}>
-                <Link
-                  href={`/categories/${category.slug}`}
-                  className="flex items-center justify-between rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden>{category.icon}</span>
-                    {category.name}
-                  </span>
-                  <span className="text-xs">{category.productCount}</span>
-                </Link>
-              </SheetClose>
-            ))}
-          </nav> */}
+          {categoriesLoading ? (
+            <p className="flex items-center gap-2 px-2 py-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" />
+              Loading categories…
+            </p>
+          ) : categoriesError ? (
+            <p className="px-2 py-2 text-sm text-destructive">
+              Could not load categories.
+            </p>
+          ) : categories.length === 0 ? (
+            <p className="px-2 py-2 text-sm text-muted-foreground">
+              No categories yet.
+            </p>
+          ) : (
+            <nav className="flex flex-col gap-1">
+              {categories.map((category) => (
+                <SheetClose asChild key={category.id}>
+                  <Link
+                    href={`/shop?category=${encodeURIComponent(category.slug)}`}
+                    className="flex items-center justify-between rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <span className="truncate">{category.name}</span>
+                    <span aria-hidden className="text-xs">
+                      →
+                    </span>
+                  </Link>
+                </SheetClose>
+              ))}
+            </nav>
+          )}
         </div>
       </SheetContent>
     </Sheet>

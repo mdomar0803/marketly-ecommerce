@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Check, Loader2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getMediaUrl } from "@/lib/media";
+import { formatCurrency } from "@/lib/format";
 import { Product } from "@/lib/types/product";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
@@ -19,15 +20,21 @@ type AddState = "idle" | "adding" | "added" | "error";
 
 export function ProductCard({ product }: ProductCardProps) {
   const { user } = useAuth();
-  const { addItem } = useCart();
+  const { addItem, cart } = useCart();
   const router = useRouter();
   const [addState, setAddState] = useState<AddState>("idle");
 
-  const isOutOfStock = (product.stock_quantity ?? 0) <= 0;
+  const stock = product.stock_quantity ?? 0;
+  const inCart =
+    cart?.items.find((item) => item.product_id === product.id)?.quantity ?? 0;
+  const remaining = Math.max(0, stock - inCart);
+  const isOutOfStock = stock <= 0;
+  const isAtLimit = !isOutOfStock && remaining <= 0;
   const isBusy = addState === "adding";
+  const isDisabled = isOutOfStock || isAtLimit || isBusy;
 
   const handleAdd = async () => {
-    if (isOutOfStock || isBusy) return;
+    if (isOutOfStock || isAtLimit || isBusy) return;
 
     if (!user) {
       router.push("/login");
@@ -82,18 +89,20 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto flex items-center justify-between pt-2">
           <div className="flex items-baseline gap-2">
             <span className="font-heading text-base font-bold text-primary">
-              {product.price}
+              {formatCurrency(product.price)}
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => void handleAdd()}
-            disabled={isOutOfStock || isBusy}
+            disabled={isDisabled}
             aria-label={
               isOutOfStock
                 ? `${product.title} is out of stock`
-                : `Add ${product.title} to cart`
+                : isAtLimit
+                  ? `${product.title} is already at the maximum available quantity`
+                  : `Add ${product.title} to cart`
             }
             className={cn(
               "flex min-w-20 cursor-pointer items-center justify-center gap-1 rounded-md border px-3 py-2 text-xs font-heading font-bold transition-colors",
@@ -102,12 +111,14 @@ export function ProductCard({ product }: ProductCardProps) {
                 : addState === "error"
                   ? "border-destructive/30 bg-destructive/10 text-destructive"
                   : "border-border text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
-              (isOutOfStock || isBusy) &&
+              isDisabled &&
                 "cursor-not-allowed opacity-60 hover:border-border hover:bg-transparent hover:text-foreground",
             )}
           >
             {isOutOfStock ? (
               "Sold out"
+            ) : isAtLimit ? (
+              "In cart"
             ) : addState === "adding" ? (
               <>
                 <Loader2 className="size-3.5 animate-spin" />

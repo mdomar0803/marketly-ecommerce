@@ -1,16 +1,49 @@
 import Link from "next/link";
 import Image from "next/image";
 
-import { Product } from "@/lib/types/product";
+import { productApi } from "@/redux/services/productApi";
+import { makeStore } from "@/redux/store";
+import { formatCurrency } from "@/lib/format";
 import { getMediaUrl } from "@/lib/media";
+import type { Product } from "@/lib/types/product";
 
 export async function DealsSection() {
-  const deals: Product[] = [];
+  const store = makeStore();
+
+  let deals: Product[] = [];
+
+  try {
+    const result = await store.dispatch(
+      productApi.endpoints.getProducts.initiate({ limit: 8, page: 1 }),
+    );
+
+    if (result.data?.items) {
+      deals = result.data.items
+        .filter((product) => (product.stock_quantity ?? 0) > 0)
+        .slice(0, 4);
+    }
+  } catch {
+    deals = [];
+  }
+
+  // Nothing to feature yet — show no section rather than an empty placeholder.
+  if (deals.length === 0) return null;
 
   return (
     <section>
-      <div className="mb-6">
-        <h2 className="text-2xl">Deals Of The Day</h2>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-2xl">Deals Of The Day</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Fresh picks from the catalog, ready to ship.
+          </p>
+        </div>
+        <Link
+          href="/shop"
+          className="text-sm font-semibold text-primary hover:underline"
+        >
+          Shop all
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -33,12 +66,12 @@ export async function DealsSection() {
               <h3 className="line-clamp-2 font-heading text-base font-bold text-foreground group-hover:text-primary">
                 {product.title}
               </h3>
-              <p className="text-xs text-muted-foreground">
-                By <span className="text-foreground">{product.slug}</span>
+              <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                {product.description}
               </p>
               <div className="mt-auto flex items-baseline gap-2 pt-2">
                 <span className="font-heading text-lg font-bold text-primary">
-                  {product.price}
+                  {formatCurrency(product.price)}
                 </span>
               </div>
             </div>

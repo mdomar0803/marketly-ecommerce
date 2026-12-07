@@ -18,6 +18,8 @@ from app.database.models import (
     Order,
     OrderItem,
     Payment,
+    ContactMessage,
+    NewsletterSubscriber,
 )
 
 from app.config import db_settings

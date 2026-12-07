@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ProductCard } from "@/components/product/product-card";
 import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { NoProducts } from "../product/no-products";
@@ -11,10 +12,21 @@ import ProductTabsSkeleton from "../product/product-skeleton";
 import { setFilters } from "@/redux/features/productFilterSlice";
 import { Button } from "@/components/ui/button";
 
-export default function ShopProducts() {
+export default function ShopProducts({
+  initialCategory,
+}: {
+  initialCategory?: string | null;
+}) {
   const dispatch = useDispatch();
 
   const filters = useSelector((state: RootState) => state.productFilter);
+
+  useEffect(() => {
+    // Deep links like /shop?category=fresh arrive before the filter slice is set.
+    if (initialCategory) {
+      dispatch(setFilters({ categories: [initialCategory] }));
+    }
+  }, [initialCategory, dispatch]);
 
   const {
     data: apiData,

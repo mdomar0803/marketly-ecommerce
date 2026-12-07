@@ -304,3 +304,30 @@ class Payment(SQLModel, table=True):
 
     order: "Order" = Relationship(back_populates="payment")
     user: "User" = Relationship(back_populates="payments")
+
+
+### =========> Content (contact + newsletter) <========= ###
+
+
+class ContactMessage(SQLModel, table=True):
+    __tablename__ = "contact_messages"
+
+    id: uuid.UUID | None = Field(primary_key=True, default_factory=uuid.uuid4)
+    name: str = Field(max_length=120, nullable=False)
+    email: EmailStr = Field(max_length=254, nullable=False)
+    subject: str = Field(max_length=150, nullable=False)
+    message: str = Field(nullable=False)
+    created_at: datetime = Field(
+        default_factory=get_now, sa_type=DateTime(timezone=True)
+    )
+
+
+class NewsletterSubscriber(SQLModel, table=True):
+    __tablename__ = "newsletter_subscribers"
+
+    id: uuid.UUID | None = Field(primary_key=True, default_factory=uuid.uuid4)
+    email: EmailStr = Field(unique=True, max_length=254, nullable=False)
+    is_active: bool = Field(default=True)
+    created_at: datetime = Field(
+        default_factory=get_now, sa_type=DateTime(timezone=True)
+    )
