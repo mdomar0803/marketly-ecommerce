@@ -108,3 +108,9 @@ export interface CheckoutInput {
   /** Mock gateway only: set `false` to force a declined payment. */
   simulate_success?: boolean;
 }
+
+export interface ReorderResult {
+  msg: string;
+  added_items: number;
+  skipped_items: number;
+}

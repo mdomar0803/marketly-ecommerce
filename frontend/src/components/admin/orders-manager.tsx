@@ -31,7 +31,7 @@ import {
 import { getAdminOrders, updateShippingStatus } from "@/lib/admin-api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import { orderItemCount, orderNumber } from "@/lib/order-status";
+import { nextShippingStatuses, orderItemCount, orderNumber } from "@/lib/order-status";
 import type { AdminOrder, ShippingStatus } from "@/lib/types/admin";
 
 type PillTone = "success" | "warning" | "danger" | "neutral" | "info";
@@ -310,6 +310,7 @@ export function OrdersManager() {
                 orders.map((order) => {
                   const status = currentShippingStatus(order);
                   const statusMeta = SHIPPING_STATUS_META[status];
+                  const allowed = nextShippingStatuses(status);
                   const isUpdating = updatingId === order.id;
 
                   return (
@@ -357,17 +358,34 @@ export function OrdersManager() {
                                 value as ShippingStatus,
                               )
                             }
-                            disabled={isUpdating}
+                            disabled={isUpdating || allowed.length === 0}
                           >
-                            <SelectTrigger className="h-9 w-36">
+                            <SelectTrigger
+                              className="h-9 w-36"
+                              title={
+                                allowed.length === 0
+                                  ? "This order has reached a final status."
+                                  : undefined
+                              }
+                            >
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {SHIPPING_STATUSES.map((option) => (
-                                <SelectItem key={option} value={option}>
-                                  {SHIPPING_STATUS_META[option].label}
-                                </SelectItem>
-                              ))}
+                              {SHIPPING_STATUSES.map((option) => {
+                                const selectable =
+                                  option === status ||
+                                  allowed.includes(option);
+
+                                return (
+                                  <SelectItem
+                                    key={option}
+                                    value={option}
+                                    disabled={!selectable}
+                                  >
+                                    {SHIPPING_STATUS_META[option].label}
+                                  </SelectItem>
+                                );
+                              })}
                             </SelectContent>
                           </Select>
                           {isUpdating && (

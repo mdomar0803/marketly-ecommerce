@@ -88,3 +88,24 @@ export function orderNumber(orderId: string): string {
 export function orderItemCount(order: AccountOrder): number {
   return order.orderitems.reduce((count, item) => count + item.quantity, 0);
 }
+
+/**
+ * Valid fulfilment transitions (mirrors the backend guard).
+ * Cancellation is only allowed while an order is still pending.
+ */
+export const SHIPPING_TRANSITIONS: Record<
+  ShippingStatus,
+  ShippingStatus[]
+> = {
+  pending: ["processing", "cancelled"],
+  processing: ["shipped"],
+  shipped: ["delivered"],
+  delivered: [],
+  cancelled: [],
+};
+
+export function nextShippingStatuses(
+  current: ShippingStatus,
+): ShippingStatus[] {
+  return SHIPPING_TRANSITIONS[current] ?? [];
+}

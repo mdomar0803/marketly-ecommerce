@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   CreditCard,
   Loader2,
   MapPin,
   Package,
+  Printer,
   ReceiptText,
+  RotateCcw,
   XCircle,
 } from "lucide-react";
 
@@ -25,7 +28,12 @@ import {
   StatusPill,
 } from "@/components/account/ui";
 import { OrderTimeline } from "@/components/account/order-timeline";
-import { cancelAccountOrder, getPaymentByOrder } from "@/lib/account-api";
+import { useCart } from "@/context/cart-context";
+import {
+  cancelAccountOrder,
+  getPaymentByOrder,
+  reorderAccountOrder,
+} from "@/lib/account-api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import {
@@ -34,6 +42,7 @@ import {
   orderNumber,
 } from "@/lib/order-status";
 import { paymentGatewayLabel, paymentStatusMeta } from "@/lib/payment";
+import { printOrderReceipt } from "@/lib/receipt";
 import type { AccountOrder, Payment } from "@/lib/types/account";
 
 function PaymentDetails({ payment }: { payment: Payment }) {
@@ -104,6 +113,11 @@ export function OrderDetailSheet({
   const [paymentLoading, setPaymentLoading] = useState(true);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
+  const { refreshCart } = useCart();
+  const [isReordering, setIsReordering] = useState(false);
+  const [reorderMessage, setReorderMessage] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
 
@@ -150,6 +164,41 @@ export function OrderDetailSheet({
       );
     } finally {
       setIsCancelling(false);
+    }
+  };
+
+  const handleReorder = async () => {
+    setIsReordering(true);
+    setActionError(null);
+    setReorderMessage(null);
+
+    try {
+      const result = await reorderAccountOrder(order.id);
+      await refreshCart();
+      setReorderMessage(
+        result.skipped_items > 0
+          ? `${result.msg} ${result.skipped_items} line(s) were unavailable and skipped.`
+          : result.msg,
+      );
+    } catch (error) {
+      setActionError(
+        getApiErrorMessage(
+          error,
+          "We could not reorder these items. Please try again.",
+        ),
+      );
+    } finally {
+      setIsReordering(false);
+    }
+  };
+
+  const handlePrint = () => {
+    setActionError(null);
+
+    if (!printOrderReceipt(order, payment)) {
+      setActionError(
+        "Your browser blocked the receipt window. Allow pop-ups and try again.",
+      );
     }
   };
 
@@ -258,6 +307,50 @@ export function OrderDetailSheet({
             <div className="mt-3 rounded-xl border border-border p-4 text-sm">
               <AddressLines address={order.shipping_address} />
             </div>
+          </section>
+
+          <section className="border-t border-border pt-5">
+            <h3 className="font-heading text-sm font-bold text-foreground">
+              Order actions
+            </h3>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                onClick={() => void handleReorder()}
+                disabled={isReordering || order.orderitems.length === 0}
+              >
+                {isReordering ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <RotateCcw className="size-4" />
+                )}
+                Reorder
+              </Button>
+              <Button variant="outline" onClick={handlePrint}>
+                <Printer className="size-4" />
+                Print receipt
+              </Button>
+            </div>
+
+            {reorderMessage && (
+              <AccountAlert tone="success" className="mt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs">{reorderMessage}</span>
+                  <Link
+                    href="/cart"
+                    className="text-xs font-semibold underline underline-offset-2"
+                  >
+                    View cart
+                  </Link>
+                </div>
+              </AccountAlert>
+            )}
+
+            {actionError && (
+              <p className="mt-2 text-xs font-medium text-destructive">
+                {actionError}
+              </p>
+            )}
           </section>
 
           {cancellable && (

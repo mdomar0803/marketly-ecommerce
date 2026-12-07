@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ChevronRight,
@@ -89,6 +89,29 @@ export function OrdersView() {
   const selectedOrder =
     orders.find((order) => order.id === selectedId) ?? null;
 
+  const hasActiveOrders = orders.some(isActiveOrder);
+
+  useEffect(() => {
+    if (!hasActiveOrders) return;
+
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") {
+        void reload();
+      }
+    };
+
+    // Keep tracking fresh without a manual reload. Pauses while the tab is hidden.
+    const interval = window.setInterval(refreshIfVisible, 30000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    window.addEventListener("focus", refreshIfVisible);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+      window.removeEventListener("focus", refreshIfVisible);
+    };
+  }, [hasActiveOrders, reload]);
+
   const handleRefresh = () => {
     setNotice(null);
     void reload();
@@ -106,18 +129,26 @@ export function OrdersView() {
         title="My orders"
         description="Track every order, open the full receipt, and cancel orders before packing starts."
         actions={
-          <Button
-            variant="outline"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-          >
-            {isRefreshing ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <RefreshCw className="size-4" />
+          <div className="flex items-center gap-2">
+            {hasActiveOrders && (
+              <span className="hidden items-center gap-1.5 text-[11px] font-medium text-muted-foreground sm:flex">
+                <span className="size-1.5 animate-pulse rounded-full bg-primary" />
+                Live · updates every 30s
+              </span>
             )}
-            Refresh
-          </Button>
+            <Button
+              variant="outline"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+            >
+              {isRefreshing ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <RefreshCw className="size-4" />
+              )}
+              Refresh
+            </Button>
+          </div>
         }
       />
 

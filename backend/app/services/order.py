@@ -21,6 +21,7 @@ from sqlmodel import select, func
 from fastapi import HTTPException, status
 from typing import List
 from app.services.payment import payment_service
+from app.services.notifications import notify_order_placed
 
 
 class OrderService:
@@ -147,6 +148,8 @@ class OrderService:
 
         await session.commit()
         await session.refresh(order)
+
+        notify_order_placed(order.id)
 
         statement = (
             select(Order)
@@ -311,6 +314,84 @@ class OrderService:
         await session.refresh(order)
 
         return order
+
+    async def reorder(
+        self, session: AsyncSession, user_id: str, order_id: str
+    ) -> dict:
+        statement = (
+            select(Order)
+            .where(Order.id == order_id, Order.user_id == user_id)
+            .options(selectinload(Order.orderitems))
+        )
+
+        result = await session.execute(statement)
+        order = result.scalar_one_or_none()
+
+        if not order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Order not found or not authorized",
+            )
+
+        added_items = 0
+        skipped_items = 0
+
+        for order_item in order.orderitems:
+            if not order_item.product_id:
+                skipped_items += 1
+                continue
+
+            product = await session.get(Product, order_item.product_id)
+
+            if not product or product.stock_quantity <= 0:
+                skipped_items += 1
+                continue
+
+            cart_statement = await session.execute(
+                select(CartItem).where(
+                    CartItem.user_id == user_id,
+                    CartItem.product_id == order_item.product_id,
+                )
+            )
+            cart_item = cart_statement.scalar_one_or_none()
+            current_quantity = cart_item.quantity if cart_item else 0
+            available = product.stock_quantity - current_quantity
+
+            if available <= 0:
+                skipped_items += 1
+                continue
+
+            quantity = min(order_item.quantity, available)
+
+            if cart_item:
+                cart_item.quantity += quantity
+                cart_item.price = product.price
+            else:
+                session.add(
+                    CartItem(
+                        user_id=user_id,
+                        product_id=order_item.product_id,
+                        quantity=quantity,
+                        price=product.price,
+                    )
+                )
+
+            added_items += quantity
+
+        await session.commit()
+
+        if added_items == 0:
+            return {
+                "msg": "None of the items from this order are available to reorder right now.",
+                "added_items": 0,
+                "skipped_items": skipped_items,
+            }
+
+        return {
+            "msg": f"Added {added_items} item(s) from this order to your cart.",
+            "added_items": added_items,
+            "skipped_items": skipped_items,
+        }
 
 
 order_service = OrderService()

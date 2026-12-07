@@ -32,3 +32,9 @@ class OrderOut(BaseModel):
     orderitems: list[OrderItemOut]
 
     model_config = {"from_attributes": True}
+
+
+class ReorderResult(BaseModel):
+    msg: str
+    added_items: int
+    skipped_items: int

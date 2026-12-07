@@ -6,6 +6,7 @@ import type {
   CheckoutInput,
   MessageResponse,
   Payment,
+  ReorderResult,
   ShippingAddress,
   ShippingAddressInput,
   ShippingStatusRecord,
@@ -128,6 +129,15 @@ export async function checkoutOrder(
     "/api/orders/checkout",
     input,
     jsonConfig,
+  );
+  return response.data;
+}
+
+export async function reorderAccountOrder(
+  orderId: string,
+): Promise<ReorderResult> {
+  const response = await authApi.post<ReorderResult>(
+    `/api/orders/${orderId}/reorder`,
   );
   return response.data;
 }

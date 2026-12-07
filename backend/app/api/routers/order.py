@@ -3,7 +3,7 @@ from app.database.session import SessionDep
 from app.api.dependencies import get_current_user
 from app.database.models import User
 from app.api.schemas.payment import PaymentCreate
-from app.api.schemas.order import OrderOut
+from app.api.schemas.order import OrderOut, ReorderResult
 from typing import Annotated
 from app.services.order import order_service
 import uuid
@@ -18,6 +18,15 @@ async def checkout_order(
     payment_data: PaymentCreate,
 ):
     return await order_service.checkout(session, user.id, payment_data)
+
+
+@order_router.post("/{order_id}/reorder", response_model=ReorderResult)
+async def reorder_order(
+    user: Annotated[User, Depends(get_current_user)],
+    session: SessionDep,
+    order_id: str,
+):
+    return await order_service.reorder(session, user.id, order_id)
 
 
 @order_router.get("/", response_model=list[OrderOut])
