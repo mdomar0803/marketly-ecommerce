@@ -12,8 +12,10 @@ export interface ProductApiResponse {
 export const productApi = createApi({
   reducerPath: "productApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
+    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000",
   }),
+  keepUnusedDataFor: 300,
+  refetchOnReconnect: true,
   endpoints: (builder) => ({
     getProducts: builder.query<
       ProductApiResponse,

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "My Account | Marketly",
   description:
     "Your Marketly profile, orders, delivery addresses, and account security.",
+  robots: { index: false, follow: false },
 };
 
 export default function AccountLayout({

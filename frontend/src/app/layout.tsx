@@ -25,9 +25,14 @@ const quicksand = Quicksand({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
+  applicationName: "Marketly",
   title: "Marketly | Online Grocery & Mart",
   description:
     "Fresh groceries and everyday essentials, delivered to your door.",
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
@@ -49,6 +54,12 @@ export default function RootLayout({
         />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground font-sans">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider>
           <StoreProvider>
             <AuthProvider>

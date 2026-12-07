@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
+
 import { DealsSection } from "../components/home/deals-section";
 import { HeroCarousel } from "../components/home/hero-carousel";
 import { Products } from "../components/product/products";
+
+export const metadata: Metadata = {
+  title: "Marketly | Online Grocery & Mart",
+  description:
+    "Shop fresh groceries, pantry staples, and everyday essentials with fast delivery from Marketly.",
+  alternates: { canonical: "/" },
+};
 
 interface PageProps {
   searchParams: Promise<{

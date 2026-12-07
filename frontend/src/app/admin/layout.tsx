@@ -5,6 +5,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 export const metadata: Metadata = {
   title: "Marketly Admin",
   description: "Catalog and fulfilment controls for the Marketly storefront.",
+  robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({

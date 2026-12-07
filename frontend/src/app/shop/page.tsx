@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
+
 import ShopProducts from "@/components/shop/shop-products";
 import ShopSidebar from "@/components/shop/shop-sidebar";
+
+export const metadata: Metadata = {
+  title: "Shop | Marketly",
+  description:
+    "Browse the full Marketly catalog. Filter by category and price to find fresh groceries and essentials.",
+  alternates: { canonical: "/shop" },
+};
 
 interface ShopPageProps {
   searchParams: Promise<{ category?: string }>;

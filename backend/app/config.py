@@ -41,7 +41,24 @@ class AppSettings(BaseSettings):
     # (email verification and password reset).
     FRONTEND_BASE_URL: str = "http://localhost:3000"
 
+    # Comma-separated list of browser origins allowed by CORS. Credentialed
+    # requests (cookies) require explicit origins — never a wildcard.
+    CORS_ORIGINS: str = "http://localhost:3000"
+
+    # Simple per-client rate limiting. Disable it or raise the cap for load
+    # testing; lower it behind a reverse proxy that already throttles.
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_PER_MINUTE: int = 300
+
     model_config = _base_config
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [
+            origin.strip()
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
 
 db_settings = DatabaseSettings()

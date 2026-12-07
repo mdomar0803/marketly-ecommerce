@@ -98,9 +98,9 @@ There are no test directories, test files, or test scripts anywhere in this tree
 
 ## Environment Variables
 
-Backend (`backend/.env`, read by `app/config.py`): `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_TIME_MIN`, `JWT_REFRESH_TOKEN_TIME_DAY`, `EMAIL_VERIFICATION_TOKEN_TIME_HOUR`, `EMAIL_PASSWORD_RESET_TOKEN_HOUR`.
+Backend (`backend/.env`, read by `app/config.py`; see `backend/.env.example`): `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_TIME_MIN`, `JWT_REFRESH_TOKEN_TIME_DAY`, `EMAIL_VERIFICATION_TOKEN_TIME_HOUR`, `EMAIL_PASSWORD_RESET_TOKEN_HOUR`, `COOKIE_SECURE`, `FRONTEND_BASE_URL`, `CORS_ORIGINS`, `RATE_LIMIT_ENABLED`, `RATE_LIMIT_PER_MINUTE`.
 
-Frontend (`frontend/.env`): `NEXT_PUBLIC_API_BASE_URL` (currently `http://localhost:8000`). Axios falls back to `http://localhost:8000`; the RTK Query slices do **not** have a fallback and read the env var directly.
+Frontend (`frontend/.env`; see `frontend/.env.example`): `NEXT_PUBLIC_API_BASE_URL` (defaults to `http://localhost:8000`) and `NEXT_PUBLIC_SITE_URL` (defaults to `http://localhost:3000`, used for canonical URLs, `sitemap.ts` and `robots.ts`).
 
 ## Backend Conventions
 
@@ -204,11 +204,11 @@ All routes are mounted under `/api` in `backend/app/api/routes.py`. The full lis
 | | `GET /` | paginated; `categories` (repeatable), `limit` default 5 max 100, `page` default 1 |
 | | `GET /search` | `categories`, `title`, `description`, `min_price`, `max_price`, `limit`, `page` |
 | | `GET /{slug}` | single product |
-| | `PATCH /{id}`, `DELETE /{id}` | admin, multipart / 204 (PATCH categories currently 422s — see Known Gaps) |
+| | `PATCH /{id}`, `DELETE /{id}` | admin, multipart (title/price/stock, `category_ids`, optional `image_url`) / 204 |
 | `/api/carts` | `GET /` | `CartSummary { items, total_quantity, total_price }` |
 | | `POST /add` | `{ product_id, quantity }`; snapshots product price |
 | | `PATCH /increase/{product_id}`, `PATCH /decrease/{product_id}` | delta ±1; deletes at zero |
-| | `DELETE /delete/{item_id}` | 204 (not user-scoped — see Known Gaps) |
+| | `DELETE /delete/{item_id}` | 204 (user-scoped) |
 | `/api/shippings` | `POST/GET /addresses`, `GET/PATCH/DELETE /addresses/{id}` | addresses are user-scoped |
 | | `GET /status/{order_id}` | user-scoped |
 | | `PATCH /status/{order_id}` | admin; `{ status }` |
@@ -225,8 +225,9 @@ Product listing is paginated (`limit` default 5, max 100; `page` default 1). Fil
 ```bash
 source venv/Scripts/activate    # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env            # then fill in the values
 alembic upgrade head
-uvicorn app.main.main:app --reload
+uvicorn app.main:app --reload
 ```
 
 The API is served at `http://localhost:8000`; interactive docs at `/docs`. Run from `backend/` — both `./.env` loading and the `media/` static mount are relative to the working directory.
@@ -235,6 +236,7 @@ The API is served at `http://localhost:8000`; interactive docs at `/docs`. Run f
 
 ```bash
 npm install
+cp .env.example .env            # then fill in the values
 npm run dev
 ```
 
@@ -253,21 +255,16 @@ Commit messages are short, lowercase, imperative, and describe the change — e.
 
 ## Known Gaps and Gotchas
 
-These are current behaviors to account for; fix them deliberately rather than assuming the happy path works. Each maps to a phase in `docs/features.md`.
+Phases 01–08 of `docs/features.md` are implemented. The remaining known gaps are deliberate or blocked on external pieces:
 
-- **Checkout UI is not built.** The backend checkout works for the **mock** gateway, but the `/cart` "Proceed to checkout" button is still disabled and there is no `/checkout` page. Building that UI is Phase 03.
-- **Cart delete is not user-scoped.** `DELETE /api/carts/delete/{item_id}` deletes by id alone — an IDOR. `cart_service.add_to_cart` can also increment past available stock when the line already exists.
-- **Cancel does not restock.** `order_service.cancel_order` flips the order/shipping statuses but leaves `Product.stock_quantity` unchanged.
-- **Product images.** `save_upload_file` returns a filesystem path (`media\images\...`), but the storefront renders `Product.image_url` directly in `next/image`; a usable value needs the API origin + `/media/` prefix. `lib/admin-api.ts` already exports `getMediaUrl` for this — extract it if you need it on the storefront. Also `create_product` calls `save_upload_file` even when no file is supplied, which raises.
-- **Product PATCH schema.** `ProductUpdate.categories_ids` is typed `list[int]` although category ids are UUIDs, the router accepts the image as `Form` instead of `File`, and `update_product_by_id` excludes the wrong field name (`category_id` vs `categories_ids`); updating categories currently 422s.
-- **Razorpay returns `501`.** `payment_service.create_payment` implements `mock` only; the `razorpay` branch raises `501 Not Implemented`.
-- **Address cardinality.** `User.shipping_address` is a scalar relationship, but the API allows multiple addresses.
-- **Cookies are `secure=True`** on login/refresh while local development is plain HTTP; browsers may drop them outside localhost.
-- **Missing frontend routes.** Only the recovery/verification pages are still missing: `/forgot-password`, `/reset-password`, `/verify-email`. (`/about-us`, `/contact-us`, `/faq`, `/terms`, `/privacy`, `/returns`, and `/cart` all exist now.)
-- **Email features only print links** (`user_service.email_verification_send`, `password_reset_email_send`) and the links point at backend URLs (`http://localhost:8000/account/...`), not the frontend. `send-password-reset-email` also returns `404` for unknown emails (user enumeration).
-- **Undeclared dependencies.** `zod` and `@radix-ui/react-slot` are imported but absent from `package.json` (currently resolved transitively). Declare them explicitly when touching auth/buttons.
-- **Font tokens.** `app/globals.css` maps `--font-sans` to itself and `--font-heading` is never defined; `layout.tsx` gives both Lato and Quicksand the same `--font-sans` variable.
-- **Placeholder UI.** `DealsSection` renders an empty product array, the newsletter form only prevents submit, the contact form confirms locally without an endpoint, and the desktop "Browse All Categories" dropdown + mobile-nav categories are commented out.
+- **Razorpay returns `501`.** `payment_service.create_payment` implements `mock` only; the `razorpay` branch raises `501 Not Implemented`. The checkout UI offers mock only.
+- **Email is console-only.** Verification and password-reset links, order-placed notices, and shipping-status notices are printed to the backend console (`app/services/user.py`, `app/services/notifications.py`) because no mail provider is configured. Links point at `FRONTEND_BASE_URL`.
+- **Address cardinality.** `User.shipping_address` is a scalar relationship, but the API supports multiple addresses; per-address queries always scope by `user_id`.
+- **Wishlist/save-for-later (F14)** is not built — no backend endpoint exists (backlog).
+- **Profile editing (A17)** is blocked — there is no account-update endpoint for name/email.
+- **Admin users UI.** `GET /api/admin/users` exists (paginated, `search`), but no admin screen consumes it yet.
+- **Rate limiting is per-process.** `RateLimitMiddleware` keeps counters in memory, which is fine for a single worker; use a shared store (e.g. Redis) behind multiple workers/instances.
+- **Media paths.** Product images are stored as filesystem paths (`media\images\...`) and served at `/media/...`. Resolve them with `getMediaUrl` from `lib/media.ts` before passing to `next/image`.
 - **No tests or CI.** This is deliberate — see the "No Testing Policy" above. Do not add test files or test tooling. Verify changes by running both servers manually.
 
 ## Before You Finish

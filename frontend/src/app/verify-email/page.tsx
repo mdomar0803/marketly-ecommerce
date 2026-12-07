@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
+import type { Metadata } from "next";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { VerifyEmailView } from "@/components/auth/verify-email-view";
+
+export const metadata: Metadata = {
+  title: "Verify Email | Marketly",
+  description: "Confirm your Marketly email address.",
+  robots: { index: false, follow: false },
+};
 
 export default function VerifyEmailPage() {
   return (

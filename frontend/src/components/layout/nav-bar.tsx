@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Loader2, Menu, Phone } from "lucide-react";
 
 import { useGetCategoriesQuery } from "@/redux/services/categoryApi";
@@ -10,18 +10,41 @@ import { mainNavLinks } from "@/lib/types/nav-links";
 
 export function NavBar() {
   const [showCategories, setShowCategories] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const { data: categories = [], isLoading, isError } = useGetCategoriesQuery();
+
+  useEffect(() => {
+    if (!showCategories) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowCategories(false);
+    };
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setShowCategories(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showCategories]);
 
   return (
     <div className="hidden border-y border-border bg-background lg:block">
       <div className="container relative flex items-center justify-between">
         <div className="flex items-center">
-          <div className="relative">
+          <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setShowCategories((value) => !value)}
               aria-expanded={showCategories}
               aria-haspopup="true"
+              aria-controls="browse-categories-menu"
               className="flex h-[50px] items-center gap-2.5 rounded-md bg-primary px-6 font-heading text-sm font-bold text-primary-foreground shadow-sm"
             >
               <Menu className="size-4" />
@@ -35,7 +58,10 @@ export function NavBar() {
             </button>
 
             {showCategories && (
-              <div className="absolute left-0 top-full z-40 w-72 rounded-md border border-border bg-popover py-2 shadow-lg">
+              <div
+                id="browse-categories-menu"
+                className="absolute left-0 top-full z-40 w-72 rounded-md border border-border bg-popover py-2 shadow-lg"
+              >
                 {isLoading ? (
                   <p className="flex items-center gap-2 px-5 py-3 text-sm text-muted-foreground">
                     <Loader2 className="size-4 animate-spin" />
