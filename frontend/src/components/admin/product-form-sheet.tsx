@@ -114,6 +114,8 @@ export function ProductFormSheet({
           description: description.trim(),
           price: numericPrice,
           stockQuantity: numericStock,
+          categoryIds: selectedCategories,
+          image: imageFile,
         });
         onSaved(`"${title.trim()}" was updated.`);
       } else if (imageFile) {
@@ -257,40 +259,29 @@ export function ProductFormSheet({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  {isEditing ? (
-                    <p className="text-xs text-muted-foreground">
-                      Image replacement is not supported by the current update
-                      endpoint. The existing image is kept.
+                  <label
+                    htmlFor="product-image"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <UploadCloud className="size-4" />
+                    {isEditing ? "Replace image" : "Choose image"}
+                    <input
+                      id="product-image"
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={handleFileChange}
+                    />
+                  </label>
+                  <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                    {isEditing
+                      ? "Optional. Leave empty to keep the current image. PNG, JPG or WEBP."
+                      : "PNG, JPG or WEBP. The backend saves the file under media/images."}
+                  </p>
+                  {imageFile && (
+                    <p className="mt-1 truncate text-[11px] font-medium text-primary">
+                      {imageFile.name}
                     </p>
-                  ) : (
-                    <>
-                      <label
-                        htmlFor="product-image"
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
-                      >
-                        <UploadCloud className="size-4" />
-                        Choose image
-                        <input
-                          id="product-image"
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={handleFileChange}
-                        />
-                      </label>
-                      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                        PNG, JPG or WEBP. The backend saves the file under{" "}
-                        <code className="rounded bg-muted px-1 py-0.5">
-                          media/images
-                        </code>
-                        .
-                      </p>
-                      {imageFile && (
-                        <p className="mt-1 truncate text-[11px] font-medium text-primary">
-                          {imageFile.name}
-                        </p>
-                      )}
-                    </>
                   )}
                 </div>
               </div>
@@ -308,14 +299,6 @@ export function ProductFormSheet({
                   Manage categories
                 </Link>
               </div>
-
-              {isEditing && (
-                <p className="rounded-lg bg-warning/10 px-3 py-2 text-[11px] leading-relaxed text-warning ring-1 ring-warning/20">
-                  Category reassignment is disabled because the current PATCH
-                  endpoint rejects category IDs. Create the product with the
-                  right categories instead.
-                </p>
-              )}
 
               {categories.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-border px-3 py-4 text-xs text-muted-foreground">
@@ -339,7 +322,6 @@ export function ProductFormSheet({
                       >
                         <Checkbox
                           checked={checked}
-                          disabled={isEditing}
                           onCheckedChange={() => toggleCategory(category.id)}
                         />
                         <span className="truncate">{category.name}</span>

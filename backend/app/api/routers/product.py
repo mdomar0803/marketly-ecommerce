@@ -14,6 +14,7 @@ from app.database.models import Category, User
 from app.api.schemas.product import (
     CategoryCreate,
     CategoryOut,
+    CategoryUpdate,
     ProductCreate,
     ProductOut,
     PaginatedProductOut,
@@ -51,6 +52,16 @@ async def delete_category(
     category_id: str,
 ):
     return await product_service.delete_category(session, category_id)
+
+
+@product_router.patch("/category/{category_id}", response_model=CategoryOut)
+async def update_category(
+    _admin_user: Annotated[User, Depends(require_admin)],
+    session: SessionDep,
+    category_id: str,
+    data: CategoryUpdate,
+):
+    return await product_service.update_category(session, category_id, data)
 
 
 @product_router.post("/", response_model=ProductOut)

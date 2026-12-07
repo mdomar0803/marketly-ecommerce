@@ -3,6 +3,9 @@ import type { Category } from "@/lib/types/category";
 import type { Product } from "@/lib/types/product";
 import type {
   AdminAccessResponse,
+  AdminPayment,
+  PaginatedAdminOrders,
+  PaginatedAdminUsers,
   ShippingStatus,
   ShippingStatusRecord,
 } from "@/lib/types/admin";
@@ -21,6 +24,29 @@ export interface UpdateProductInput {
   description: string;
   price: number;
   stockQuantity: number;
+  categoryIds?: string[];
+  image?: File | null;
+}
+
+export interface AdminOrderQuery {
+  page?: number;
+  limit?: number;
+  status?: string;
+  shippingStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  search?: string;
+}
+
+export interface AdminPaymentQuery {
+  status?: string;
+  gateway?: string;
+}
+
+export interface AdminUserQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
 }
 
 export async function createProduct(
@@ -55,6 +81,14 @@ export async function updateProduct(
   formData.append("price", String(input.price));
   formData.append("stock_quantity", String(input.stockQuantity));
 
+  input.categoryIds?.forEach((categoryId) => {
+    formData.append("category_ids", categoryId);
+  });
+
+  if (input.image) {
+    formData.append("image_url", input.image);
+  }
+
   const response = await authApi.patch<Product>(
     `/api/products/${productId}`,
     formData,
@@ -77,6 +111,53 @@ export async function createCategory(name: string): Promise<Category> {
 
 export async function deleteCategory(categoryId: string): Promise<void> {
   await authApi.delete(`/api/products/category/${categoryId}`);
+}
+
+export async function updateCategory(
+  categoryId: string,
+  name: string,
+): Promise<Category> {
+  const response = await authApi.patch<Category>(
+    `/api/products/category/${categoryId}`,
+    { name },
+    { headers: { "Content-Type": "application/json" } },
+  );
+  return response.data;
+}
+
+export async function getAdminOrders(
+  query: AdminOrderQuery = {},
+): Promise<PaginatedAdminOrders> {
+  const response = await authApi.get<PaginatedAdminOrders>("/api/admin/orders", {
+    params: {
+      page: query.page,
+      limit: query.limit,
+      status: query.status,
+      shipping_status: query.shippingStatus,
+      date_from: query.dateFrom,
+      date_to: query.dateTo,
+      search: query.search,
+    },
+  });
+  return response.data;
+}
+
+export async function getAdminPayments(
+  query: AdminPaymentQuery = {},
+): Promise<AdminPayment[]> {
+  const response = await authApi.get<AdminPayment[]>("/api/admin/payments", {
+    params: query,
+  });
+  return response.data;
+}
+
+export async function getAdminUsers(
+  query: AdminUserQuery = {},
+): Promise<PaginatedAdminUsers> {
+  const response = await authApi.get<PaginatedAdminUsers>("/api/admin/users", {
+    params: query,
+  });
+  return response.data;
 }
 
 export async function updateShippingStatus(

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import {
+  Check,
   Info,
   Loader2,
+  Pencil,
   Plus,
   RefreshCw,
   Tags,
@@ -22,7 +24,7 @@ import {
 } from "@/components/admin/ui";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { useGetCategoriesQuery } from "@/redux/services/categoryApi";
-import { createCategory, deleteCategory } from "@/lib/admin-api";
+import { createCategory, deleteCategory, updateCategory } from "@/lib/admin-api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { Category } from "@/lib/types/category";
 
@@ -34,6 +36,9 @@ export function CategoriesManager() {
   const [isCreating, setIsCreating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState("");
+  const [isSavingName, setIsSavingName] = useState(false);
   const [notice, setNotice] = useState<{
     tone: "success" | "error";
     message: string;
@@ -94,6 +99,52 @@ export function CategoriesManager() {
       setDeleteTarget(null);
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const startEdit = (category: Category) => {
+    setEditingId(category.id);
+    setEditingName(category.name);
+    setNotice(null);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditingName("");
+  };
+
+  const handleRename = async (category: Category) => {
+    const trimmed = editingName.trim();
+
+    if (!trimmed) {
+      setNotice({ tone: "error", message: "Category name is required." });
+      return;
+    }
+
+    if (trimmed === category.name) {
+      cancelEdit();
+      return;
+    }
+
+    setIsSavingName(true);
+    try {
+      const updated = await updateCategory(category.id, trimmed);
+      setNotice({
+        tone: "success",
+        message: `Category renamed to "${updated.name}".`,
+      });
+      cancelEdit();
+      await refetch();
+    } catch (error) {
+      setNotice({
+        tone: "error",
+        message: getApiErrorMessage(
+          error,
+          "Could not rename the category. The name may already be taken.",
+        ),
+      });
+    } finally {
+      setIsSavingName(false);
     }
   };
 
@@ -184,8 +235,8 @@ export function CategoriesManager() {
                 API note
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                The current backend supports category creation and deletion
-                only. There is no rename or update endpoint yet.
+                Categories can be created, renamed, and deleted. The slug is
+                regenerated whenever the name changes.
               </p>
             </div>
           </SectionCard>
@@ -236,23 +287,79 @@ export function CategoriesManager() {
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-heading text-sm font-bold uppercase text-primary ring-1 ring-primary/15">
                       {category.name.charAt(0)}
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-heading text-sm font-bold text-foreground">
-                        {category.name}
-                      </p>
-                      <p className="truncate font-mono text-[11px] text-muted-foreground">
-                        /{category.slug}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(category)}
-                      className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                      aria-label={`Delete ${category.name}`}
-                      title={`Delete ${category.name}`}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+
+                    {editingId === category.id ? (
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <Input
+                          value={editingName}
+                          onChange={(event) =>
+                            setEditingName(event.target.value)
+                          }
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              void handleRename(category);
+                            }
+                            if (event.key === "Escape") cancelEdit();
+                          }}
+                          maxLength={50}
+                          className="h-9"
+                          autoFocus
+                          aria-label={`Rename ${category.name}`}
+                        />
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => void handleRename(category)}
+                            disabled={isSavingName || !editingName.trim()}
+                          >
+                            {isSavingName ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <Check className="size-3.5" />
+                            )}
+                            Save
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={cancelEdit}
+                            disabled={isSavingName}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-heading text-sm font-bold text-foreground">
+                            {category.name}
+                          </p>
+                          <p className="truncate font-mono text-[11px] text-muted-foreground">
+                            /{category.slug}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => startEdit(category)}
+                          className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                          aria-label={`Rename ${category.name}`}
+                          title={`Rename ${category.name}`}
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(category)}
+                          className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label={`Delete ${category.name}`}
+                          title={`Delete ${category.name}`}
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>

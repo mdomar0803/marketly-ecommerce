@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronRight,
+  ClipboardList,
+  CreditCard,
   ExternalLink,
   LayoutDashboard,
   Loader2,
@@ -38,6 +40,18 @@ const navItems = [
     label: "Overview",
     description: "Store health and quick actions",
     icon: LayoutDashboard,
+  },
+  {
+    href: "/admin/orders",
+    label: "Orders",
+    description: "Fulfilment board and shipping updates",
+    icon: ClipboardList,
+  },
+  {
+    href: "/admin/payments",
+    label: "Payments",
+    description: "Every payment across the store",
+    icon: CreditCard,
   },
   {
     href: "/admin/products",

@@ -4,6 +4,7 @@ from app.database.models import Product, Category, ProductCategoryLink
 from app.api.schemas.product import (
     CategoryCreate,
     CategoryOut,
+    CategoryUpdate,
     ProductCreate,
     ProductOut,
     PaginatedProductOut,
@@ -57,6 +58,38 @@ class ProductService:
         await session.commit()
 
         return {"message": "Category deleted successfully!"}
+
+    async def update_category(
+        self, session: AsyncSession, category_id: str, data: CategoryUpdate
+    ) -> CategoryOut:
+        category = await session.get(Category, category_id)
+
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="This category doesn't exist!",
+            )
+
+        statement = await session.execute(
+            select(Category).where(
+                Category.name == data.name, Category.id != category_id
+            )
+        )
+
+        if statement.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This category already exists!",
+            )
+
+        category.name = data.name
+        category.slug = generate_slug(data.name)
+
+        session.add(category)
+        await session.commit()
+        await session.refresh(category)
+
+        return category
 
     async def create_product(
         self,

@@ -1,5 +1,8 @@
 from decimal import Decimal
 
+from datetime import datetime
+
+from sqlalchemy import String, cast, or_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.models import (
@@ -14,7 +17,7 @@ from app.database.models import (
     CartItem,
 )
 from app.api.schemas.payment import PaymentCreate
-from sqlmodel import select
+from sqlmodel import select, func
 from fastapi import HTTPException, status
 from typing import List
 from app.services.payment import payment_service
@@ -182,6 +185,98 @@ class OrderService:
         result = await session.execute(statement)
 
         return result.scalar_one_or_none()
+
+    async def list_all_orders_for_admin(
+        self,
+        session: AsyncSession,
+        *,
+        page: int = 1,
+        limit: int = 20,
+        order_status: OrderStatus | None = None,
+        shipping_status: ShippingStatusEnum | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        search: str | None = None,
+    ) -> dict:
+        base = select(Order)
+
+        if shipping_status is not None:
+            base = base.join(ShippingStatus).where(
+                ShippingStatus.status == shipping_status
+            )
+
+        if order_status is not None:
+            base = base.where(Order.status == order_status)
+
+        if date_from is not None:
+            base = base.where(Order.created_at >= date_from)
+
+        if date_to is not None:
+            base = base.where(Order.created_at <= date_to)
+
+        if search and search.strip():
+            needle = f"%{search.strip()}%"
+            base = base.join(User, User.id == Order.user_id).where(
+                or_(
+                    User.email.ilike(needle),
+                    User.name.ilike(needle),
+                    cast(Order.id, String).ilike(needle),
+                )
+            )
+
+        total = await session.scalar(
+            select(func.count()).select_from(base.subquery())
+        )
+
+        statement = (
+            base.options(
+                selectinload(Order.orderitems),
+                selectinload(Order.orderitems).selectinload(OrderItem.product),
+                selectinload(Order.shipping_address),
+                selectinload(Order.shipping_status),
+                selectinload(Order.payment),
+            )
+            .order_by(Order.created_at.desc())
+            .limit(limit)
+            .offset((page - 1) * limit)
+        )
+
+        result = await session.execute(statement)
+        orders = result.scalars().all()
+
+        users_map: dict = {}
+        user_ids = {order.user_id for order in orders}
+
+        if user_ids:
+            user_statement = select(User).where(User.id.in_(user_ids))
+            user_result = await session.execute(user_statement)
+            users_map = {user.id: user for user in user_result.scalars().all()}
+
+        items = []
+        for order in orders:
+            user = users_map.get(order.user_id)
+            items.append(
+                {
+                    "id": order.id,
+                    "user_id": order.user_id,
+                    "total_price": order.total_price,
+                    "status": order.status,
+                    "created_at": order.created_at,
+                    "shipping_address": order.shipping_address,
+                    "shipping_status": order.shipping_status,
+                    "orderitems": order.orderitems,
+                    "user_name": user.name if user else "Unknown customer",
+                    "user_email": user.email if user else "",
+                    "payment": order.payment,
+                }
+            )
+
+        return {
+            "total": total or 0,
+            "page": page,
+            "limit": limit,
+            "items": items,
+        }
 
     async def cancel_order(self, session: AsyncSession, user_id: str, order_id: str):
         order = await self.get_order_by_id(session, user_id, order_id)

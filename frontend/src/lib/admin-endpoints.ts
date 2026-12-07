@@ -32,10 +32,39 @@ export const adminEndpoints: AdminEndpoint[] = [
     adminOnly: true,
   },
   {
+    method: "PATCH",
+    path: "/api/products/category/{category_id}",
+    label: "Rename a category",
+    group: "Categories",
+    adminOnly: true,
+  },
+  {
     method: "DELETE",
     path: "/api/products/category/{category_id}",
     label: "Delete a category",
     group: "Categories",
+    adminOnly: true,
+  },
+  {
+    method: "GET",
+    path: "/api/admin/orders",
+    label: "List all orders",
+    group: "Orders",
+    adminOnly: true,
+    note: "filter by status, shipping status, date and search",
+  },
+  {
+    method: "GET",
+    path: "/api/admin/payments",
+    label: "List all payments",
+    group: "Payments",
+    adminOnly: true,
+  },
+  {
+    method: "GET",
+    path: "/api/admin/users",
+    label: "List all users",
+    group: "Users",
     adminOnly: true,
   },
   {
@@ -57,6 +86,9 @@ export const adminEndpoints: AdminEndpoint[] = [
 export const adminEndpointGroups = [
   "Products",
   "Categories",
+  "Orders",
+  "Payments",
+  "Users",
   "Shipping",
   "Account",
 ] as const;

@@ -10,6 +10,10 @@ class CategoryCreate(CategoryBase):
     pass
 
 
+class CategoryUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+
+
 class CategoryOut(CategoryBase):
     id: uuid.UUID
     name: str

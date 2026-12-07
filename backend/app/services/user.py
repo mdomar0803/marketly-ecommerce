@@ -7,7 +7,8 @@ from app.api.schemas.user import (
     PasswordResetEmailRequest,
 )
 from fastapi import HTTPException, status
-from sqlmodel import select
+from sqlalchemy import or_
+from sqlmodel import select, func
 from app.config import app_settings
 from app.utils import (
     get_user_by_email,
@@ -139,6 +140,40 @@ class UserService:
         await session.commit()
 
         return {"msg": "Password reset successfully!"}
+
+    async def list_users_for_admin(
+        self,
+        session: AsyncSession,
+        *,
+        page: int = 1,
+        limit: int = 20,
+        search: str | None = None,
+    ) -> dict:
+        base = select(User)
+
+        if search and search.strip():
+            needle = f"%{search.strip()}%"
+            base = base.where(
+                or_(User.email.ilike(needle), User.name.ilike(needle))
+            )
+
+        total = await session.scalar(
+            select(func.count()).select_from(base.subquery())
+        )
+
+        statement = (
+            base.order_by(User.created_at.desc())
+            .limit(limit)
+            .offset((page - 1) * limit)
+        )
+        result = await session.execute(statement)
+
+        return {
+            "total": total or 0,
+            "page": page,
+            "limit": limit,
+            "items": result.scalars().all(),
+        }
 
 
 user_service = UserService()

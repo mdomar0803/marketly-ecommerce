@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.database.models import Payment, PaymentGateway, PaymentStatus
+from app.database.models import Payment, PaymentGateway, PaymentStatus, User
 from app.api.schemas.payment import PaymentCreate
 from sqlmodel import select
 from fastapi import HTTPException, status
@@ -77,6 +77,57 @@ class PaymentService:
         result = await session.execute(statement)
 
         return result.scalars().all()
+
+    async def list_all_payments_for_admin(
+        self,
+        session: AsyncSession,
+        *,
+        status_filter: PaymentStatus | None = None,
+        gateway: PaymentGateway | None = None,
+    ) -> list[dict]:
+        statement = select(Payment)
+
+        if status_filter is not None:
+            statement = statement.where(Payment.status == status_filter)
+
+        if gateway is not None:
+            statement = statement.where(Payment.payment_gateway == gateway)
+
+        statement = statement.order_by(Payment.created_at.desc())
+
+        result = await session.execute(statement)
+        payments = result.scalars().all()
+
+        users_map: dict = {}
+        user_ids = {payment.user_id for payment in payments}
+
+        if user_ids:
+            user_statement = select(User).where(User.id.in_(user_ids))
+            user_result = await session.execute(user_statement)
+            users_map = {user.id: user for user in user_result.scalars().all()}
+
+        items = []
+        for payment in payments:
+            user = users_map.get(payment.user_id)
+            items.append(
+                {
+                    "id": payment.id,
+                    "order_id": payment.order_id,
+                    "amount": payment.amount,
+                    "status": payment.status,
+                    "is_paid": payment.is_paid,
+                    "payment_gateway": payment.payment_gateway,
+                    "pg_order_id": payment.pg_order_id,
+                    "pg_payment_id": payment.pg_payment_id,
+                    "pg_signature": payment.pg_signature,
+                    "created_at": payment.created_at,
+                    "updated_at": payment.updated_at,
+                    "user_name": user.name if user else "Unknown customer",
+                    "user_email": user.email if user else "",
+                }
+            )
+
+        return items
 
 
 payment_service = PaymentService()

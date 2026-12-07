@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
   Clock,
   Loader2,
   PackageCheck,
-  Search,
+  RefreshCw,
   ShieldCheck,
   Truck,
   X,
@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -30,10 +29,12 @@ import {
   SectionCard,
   StatusPill,
 } from "@/components/admin/ui";
-import { updateShippingStatus } from "@/lib/admin-api";
+import { getAdminOrders, updateShippingStatus } from "@/lib/admin-api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { formatDateTime } from "@/lib/format";
+import { orderNumber } from "@/lib/order-status";
 import type {
+  AdminOrder,
   ShippingStatus,
   ShippingStatusRecord,
 } from "@/lib/types/admin";
@@ -84,9 +85,6 @@ const STATUS_META: {
   },
 ];
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 function statusMeta(status: ShippingStatus) {
   return STATUS_META.find((item) => item.value === status) ?? STATUS_META[0];
 }
@@ -94,10 +92,34 @@ function statusMeta(status: ShippingStatus) {
 export function ShippingManager() {
   const [orderId, setOrderId] = useState("");
   const [status, setStatus] = useState<ShippingStatus>("processing");
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
   const [result, setResult] = useState<ShippingStatusRecord | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const loadOrders = useCallback(async () => {
+    setIsLoadingOrders(true);
+    setOrdersError(null);
+
+    try {
+      const data = await getAdminOrders({ page: 1, limit: 100 });
+      setOrders(data.items);
+    } catch (loadError) {
+      setOrdersError(
+        getApiErrorMessage(loadError, "Could not load orders from the API."),
+      );
+    } finally {
+      setIsLoadingOrders(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadOrders();
+  }, [loadOrders]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -106,14 +128,7 @@ export function ShippingManager() {
 
     const trimmed = orderId.trim();
     if (!trimmed) {
-      setError("Order ID is required.");
-      return;
-    }
-
-    if (!UUID_PATTERN.test(trimmed)) {
-      setError(
-        "Order ID must be a valid UUID, for example 3f4b1c2a-8d9e-4a1b-9c3d-2e1f0a9b8c7d.",
-      );
+      setError("Select an order to update.");
       return;
     }
 
@@ -121,14 +136,21 @@ export function ShippingManager() {
     try {
       const record = await updateShippingStatus(trimmed, status);
       setResult(record);
+      setOrders((current) =>
+        current.map((order) =>
+          order.id === record.order_id
+            ? { ...order, shipping_status: record }
+            : order,
+        ),
+      );
       setSuccess(
-        `Shipping status for ${record.order_id} is now ${record.status}.`,
+        `Shipping status for ${orderNumber(record.order_id)} is now ${record.status}.`,
       );
     } catch (submitError) {
       setError(
         getApiErrorMessage(
           submitError,
-          "Could not update the shipping status. Check the order ID and try again.",
+          "Could not update the shipping status. Try again.",
         ),
       );
     } finally {
@@ -172,26 +194,63 @@ export function ShippingManager() {
           >
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label
-                  htmlFor="order-id"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-                >
-                  Order ID
-                </Label>
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="order-id"
-                    value={orderId}
-                    onChange={(event) => setOrderId(event.target.value)}
-                    placeholder="3f4b1c2a-8d9e-4a1b-9c3d-2e1f0a9b8c7d"
-                    className="h-11 pl-9 font-mono text-xs sm:text-sm"
-                    spellCheck={false}
-                  />
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Order
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => void loadOrders()}
+                    disabled={isLoadingOrders}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary transition-opacity hover:underline disabled:opacity-60"
+                  >
+                    {isLoadingOrders ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : (
+                      <RefreshCw className="size-3" />
+                    )}
+                    Refresh orders
+                  </button>
                 </div>
+
+                {ordersError ? (
+                  <InlineAlert tone="error">{ordersError}</InlineAlert>
+                ) : (
+                  <Select
+                    value={orderId}
+                    onValueChange={setOrderId}
+                    disabled={isLoadingOrders || orders.length === 0}
+                  >
+                    <SelectTrigger className="h-11">
+                      <SelectValue
+                        placeholder={
+                          isLoadingOrders
+                            ? "Loading orders…"
+                            : orders.length === 0
+                              ? "No orders available"
+                              : "Select an order"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {orders.map((order) => (
+                        <SelectItem key={order.id} value={order.id}>
+                          {orderNumber(order.id)} — {order.user_name} (
+                          {
+                            statusMeta(
+                              order.shipping_status?.status ?? "pending",
+                            ).label
+                          }
+                          )
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+
                 <p className="text-[11px] text-muted-foreground">
-                  You can find order IDs in the orders table returned by the
-                  order API.
+                  Orders come from the admin order list. Pick one to change its
+                  fulfilment status.
                 </p>
               </div>
 
