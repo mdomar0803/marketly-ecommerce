@@ -1,10 +1,14 @@
+import { isAxiosError } from "axios";
+
 import authApi from "@/lib/axios";
 import type {
   AccountOrder,
   CheckoutInput,
   MessageResponse,
+  Payment,
   ShippingAddress,
   ShippingAddressInput,
+  ShippingStatusRecord,
 } from "@/lib/types/account";
 
 /**
@@ -124,6 +128,39 @@ export async function checkoutOrder(
     "/api/orders/checkout",
     input,
     jsonConfig,
+  );
+  return response.data;
+}
+
+/** The API returns 404 when a customer has no payments yet; treat that as empty. */
+export async function getPayments(): Promise<Payment[]> {
+  try {
+    const response = await authApi.get<Payment[]>("/api/payments/");
+    return response.data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 404) return [];
+    throw error;
+  }
+}
+
+/** The API returns 404 when an order has no payment row; treat that as null. */
+export async function getPaymentByOrder(
+  orderId: string,
+): Promise<Payment | null> {
+  try {
+    const response = await authApi.get<Payment>(`/api/payments/${orderId}`);
+    return response.data;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function getShippingStatus(
+  orderId: string,
+): Promise<ShippingStatusRecord> {
+  const response = await authApi.get<ShippingStatusRecord>(
+    `/api/shippings/status/${orderId}`,
   );
   return response.data;
 }

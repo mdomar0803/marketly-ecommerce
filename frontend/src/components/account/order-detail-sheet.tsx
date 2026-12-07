@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  CreditCard,
   Loader2,
   MapPin,
   Package,
@@ -17,9 +18,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { AddressLines, AccountAlert, OrderStatusPill } from "@/components/account/ui";
+import {
+  AddressLines,
+  AccountAlert,
+  OrderStatusPill,
+  StatusPill,
+} from "@/components/account/ui";
 import { OrderTimeline } from "@/components/account/order-timeline";
-import { cancelAccountOrder } from "@/lib/account-api";
+import { cancelAccountOrder, getPaymentByOrder } from "@/lib/account-api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import {
@@ -27,7 +33,57 @@ import {
   orderItemCount,
   orderNumber,
 } from "@/lib/order-status";
-import type { AccountOrder } from "@/lib/types/account";
+import { paymentGatewayLabel, paymentStatusMeta } from "@/lib/payment";
+import type { AccountOrder, Payment } from "@/lib/types/account";
+
+function PaymentDetails({ payment }: { payment: Payment }) {
+  const meta = paymentStatusMeta(payment.status);
+
+  const references = [
+    { label: "Gateway order", value: payment.pg_order_id },
+    { label: "Payment ID", value: payment.pg_payment_id },
+    { label: "Signature", value: payment.pg_signature },
+  ].filter((item) => Boolean(item.value));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-2 font-medium text-foreground">
+          <CreditCard className="size-4 text-muted-foreground" />
+          {paymentGatewayLabel(payment.payment_gateway)}
+        </span>
+        <StatusPill tone={meta.tone} withDot>
+          {meta.label}
+        </StatusPill>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-muted-foreground">Amount</span>
+        <span className="font-heading text-base font-bold text-foreground">
+          {formatCurrency(payment.amount)}
+        </span>
+      </div>
+
+      {references.length > 0 && (
+        <dl className="space-y-1.5 border-t border-border pt-3">
+          {references.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-start justify-between gap-3"
+            >
+              <dt className="text-[11px] text-muted-foreground">
+                {item.label}
+              </dt>
+              <dd className="break-all text-right font-mono text-[10px] text-foreground">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
 
 export function OrderDetailSheet({
   order,
@@ -43,6 +99,36 @@ export function OrderDetailSheet({
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+
+  const [payment, setPayment] = useState<Payment | null>(null);
+  const [paymentLoading, setPaymentLoading] = useState(true);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    void (async () => {
+      try {
+        const result = await getPaymentByOrder(order.id);
+        if (!active) return;
+        setPayment(result);
+      } catch (error) {
+        if (!active) return;
+        setPaymentError(
+          getApiErrorMessage(
+            error,
+            "We could not load the payment for this order.",
+          ),
+        );
+      } finally {
+        if (active) setPaymentLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [order.id]);
 
   const cancellable = isCancellable(order);
   const itemCount = orderItemCount(order);
@@ -127,6 +213,31 @@ export function OrderDetailSheet({
               <span className="font-heading text-lg font-bold text-foreground">
                 {formatCurrency(order.total_price)}
               </span>
+            </div>
+          </section>
+
+          <section>
+            <h3 className="flex items-center gap-2 font-heading text-sm font-bold text-foreground">
+              <CreditCard className="size-4 text-primary" />
+              Payment
+            </h3>
+            <div className="mt-3 rounded-xl border border-border p-4 text-sm">
+              {paymentLoading ? (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Loader2 className="size-4 animate-spin" />
+                  <span className="text-xs">Loading payment…</span>
+                </div>
+              ) : paymentError ? (
+                <AccountAlert tone="error" className="text-xs">
+                  {paymentError}
+                </AccountAlert>
+              ) : !payment ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  No payment record is attached to this order.
+                </p>
+              ) : (
+                <PaymentDetails payment={payment} />
+              )}
             </div>
           </section>
 

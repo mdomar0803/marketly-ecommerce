@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from datetime import datetime
 import uuid
 from typing import Literal
 from app.database.models import PaymentGateway
@@ -21,5 +22,11 @@ class PaymentOut(BaseModel):
     status: str
     is_paid: bool
     payment_gateway: PaymentGateway
+    # Mock gateway reference ids, shown on account receipts.
+    pg_order_id: str | None = None
+    pg_payment_id: str | None = None
+    pg_signature: str | None = None
+    created_at: datetime
+    updated_at: datetime
 
     model_config = {"from_attributes": True}

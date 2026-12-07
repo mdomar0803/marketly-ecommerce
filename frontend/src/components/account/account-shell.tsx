@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronRight,
+  CreditCard,
   Home,
   LayoutDashboard,
   Loader2,
@@ -38,6 +39,12 @@ const NAV_ITEMS = [
     label: "My Orders",
     description: "Track and manage your purchases",
     icon: Package,
+  },
+  {
+    href: "/account/payments",
+    label: "Payments",
+    description: "Receipts and payment history",
+    icon: CreditCard,
   },
   {
     href: "/account/addresses",

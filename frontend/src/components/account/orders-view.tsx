@@ -42,7 +42,9 @@ const FILTERS: { value: OrderFilter; label: string }[] = [
 ];
 
 export function OrdersView() {
-  const { orders, isLoading, isRefreshing, error, reload } = useAccountOrders();
+  const { orders, isLoading, isRefreshing, error, reload } = useAccountOrders({
+    trackShipping: true,
+  });
   const [filter, setFilter] = useState<OrderFilter>("all");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
