@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Loader2,
+  MapPin,
   Minus,
   Package,
   Plus,
@@ -24,6 +25,7 @@ import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 import { formatCurrency } from "@/lib/format";
 import type { CartItem } from "@/lib/types/cart";
+import { useAccountAddresses } from "@/lib/use-account-data";
 import { cn } from "@/lib/utils";
 
 function QuantityStepper({
@@ -192,6 +194,7 @@ export function CartView() {
     refreshCart,
     clearError,
   } = useCart();
+  const { addresses, isLoading: addressesLoading } = useAccountAddresses();
   const router = useRouter();
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
@@ -422,18 +425,33 @@ export function CartView() {
                   </span>
                 </div>
 
-                <Button
-                  className="mt-1 w-full"
-                  disabled
-                  title="Checkout is not enabled in this build yet"
-                >
-                  Proceed to checkout
-                  <ArrowRight className="size-4" />
-                </Button>
+                {addressesLoading ? (
+                  <Button className="mt-1 w-full" disabled>
+                    <Loader2 className="size-4 animate-spin" />
+                    Checking addresses…
+                  </Button>
+                ) : addresses.length > 0 ? (
+                  <Button asChild className="mt-1 w-full">
+                    <Link href="/checkout">
+                      Proceed to checkout
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline" className="mt-1 w-full">
+                    <Link href="/account/addresses">
+                      <MapPin className="size-4" />
+                      Add a delivery address
+                    </Link>
+                  </Button>
+                )}
 
                 <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
-                  Checkout becomes available once the payment flow is enabled.
-                  Your cart is saved to your account in the meantime.
+                  {addressesLoading
+                    ? "Loading your saved delivery addresses…"
+                    : addresses.length > 0
+                      ? "Review your address and payment on the next step."
+                      : "Add a saved address before proceeding to checkout."}
                 </p>
               </div>
 

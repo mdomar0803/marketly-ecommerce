@@ -80,3 +80,31 @@ export interface MessageResponse {
   detail?: string;
   msg?: string;
 }
+
+export type PaymentGateway = "mock" | "razorpay";
+
+export type PaymentStatus = "pending" | "success" | "failed" | "cancelled";
+
+export interface Payment {
+  id: string;
+  order_id: string;
+  amount: number;
+  status: PaymentStatus;
+  is_paid: boolean;
+  payment_gateway: PaymentGateway;
+  pg_order_id?: string | null;
+  pg_payment_id?: string | null;
+  pg_signature?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+/** Body sent to `POST /api/orders/checkout` (mirrors `PaymentCreate`). */
+export interface CheckoutInput {
+  shipping_address_id: string;
+  /** Optional; when supplied it must match the server-computed cart total. */
+  amount?: number;
+  gateway?: PaymentGateway;
+  /** Mock gateway only: set `false` to force a declined payment. */
+  simulate_success?: boolean;
+}

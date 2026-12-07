@@ -1,6 +1,7 @@
 import authApi from "@/lib/axios";
 import type {
   AccountOrder,
+  CheckoutInput,
   MessageResponse,
   ShippingAddress,
   ShippingAddressInput,
@@ -111,6 +112,17 @@ export async function verifyPasswordResetToken(
   const response = await authApi.post<MessageResponse>(
     "/api/account/verify-password-reset-token",
     { token, new_password: newPassword },
+    jsonConfig,
+  );
+  return response.data;
+}
+
+export async function checkoutOrder(
+  input: CheckoutInput,
+): Promise<AccountOrder> {
+  const response = await authApi.post<AccountOrder>(
+    "/api/orders/checkout",
+    input,
     jsonConfig,
   );
   return response.data;
