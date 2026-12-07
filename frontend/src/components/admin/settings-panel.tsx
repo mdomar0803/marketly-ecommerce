@@ -23,7 +23,8 @@ import {
   StatusPill,
 } from "@/components/admin/ui";
 import { useAuth } from "@/context/auth-context";
-import { API_BASE_URL, verifyAdminAccess } from "@/lib/admin-api";
+import { verifyAdminAccess } from "@/lib/admin-api";
+import { API_BASE_URL } from "@/lib/media";
 import { adminEndpoints, adminEndpointGroups } from "@/lib/admin-endpoints";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { initials } from "@/lib/format";

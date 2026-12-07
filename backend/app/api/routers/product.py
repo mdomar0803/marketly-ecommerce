@@ -122,8 +122,8 @@ async def product_update_by_id(
     description: str | None = Form(default=None),
     price: float | None = Form(default=None),
     stock_quantity: int | None = Form(default=None),
-    category_ids: list[str] | None = Form(default=None),
-    image_url: UploadFile | None = Form(default=None),
+    category_ids: list[uuid.UUID] | None = Form(default=None),
+    image_url: UploadFile | None = File(default=None),
 ):
     data = ProductUpdate(
         title=title,

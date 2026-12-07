@@ -19,6 +19,7 @@ from app.utils import (
     verify_refresh_token,
 )
 from app.api.dependencies import get_current_user, require_admin
+from app.config import security_settings
 
 user_router = APIRouter()
 
@@ -50,7 +51,7 @@ async def login(
         value=tokens["access_token"],
         httponly=True,
         samesite="lax",
-        secure=True,
+        secure=security_settings.COOKIE_SECURE,
         max_age=60 * 60 * 24 * 1,
     )
 
@@ -59,7 +60,7 @@ async def login(
         value=tokens["refresh_token"],
         httponly=True,
         samesite="lax",
-        secure=True,
+        secure=security_settings.COOKIE_SECURE,
         max_age=60 * 60 * 24 * 7,
     )
 
@@ -96,7 +97,7 @@ async def refresh_token(session: SessionDep, request: Request):
         value=tokens["access_token"],
         httponly=True,
         samesite="lax",
-        secure=True,
+        secure=security_settings.COOKIE_SECURE,
         max_age=60 * 60 * 24 * 1,
     )
 
@@ -105,7 +106,7 @@ async def refresh_token(session: SessionDep, request: Request):
         value=tokens["refresh_token"],
         httponly=True,
         samesite="lax",
-        secure=True,
+        secure=security_settings.COOKIE_SECURE,
         max_age=60 * 60 * 24 * 7,
     )
 
@@ -167,7 +168,7 @@ async def logout(
         path="/",
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=security_settings.COOKIE_SECURE,
     )
 
     response.delete_cookie(
@@ -175,7 +176,7 @@ async def logout(
         path="/",
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=security_settings.COOKIE_SECURE,
     )
 
     return {"detail": "Logged out successfully"}

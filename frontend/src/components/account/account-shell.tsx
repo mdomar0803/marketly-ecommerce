@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -9,15 +9,20 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Mail,
+  MailWarning,
   MapPin,
   Package,
   ShieldCheck,
   ShoppingBag,
   UserRound,
 } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
+import { sendVerificationEmail } from "@/lib/account-api";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -165,6 +170,62 @@ function AccountIdentityCard({
   );
 }
 
+function UnverifiedEmailBanner({ email }: { email: string }) {
+  const [isSending, setIsSending] = useState(false);
+
+  const handleResend = async () => {
+    setIsSending(true);
+
+    try {
+      await sendVerificationEmail();
+      toast.success(
+        "Verification email queued. The API prints the link in the backend console.",
+      );
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "We could not send the verification email. Please try again.",
+        ),
+      );
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-2.5">
+        <MailWarning className="mt-0.5 size-4 shrink-0 text-warning" />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-foreground">
+            Verify your email address
+          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            <span className="font-medium text-foreground">{email}</span> is not
+            verified yet. Confirm it to receive order and security notices.
+          </p>
+        </div>
+      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => void handleResend()}
+        disabled={isSending}
+        className="shrink-0 gap-2"
+      >
+        {isSending ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : (
+          <Mail className="size-4" />
+        )}
+        Resend email
+      </Button>
+    </div>
+  );
+}
+
 export function AccountShell({ children }: { children: React.ReactNode }) {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
@@ -208,6 +269,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           </>
         )}
       </nav>
+
+      {!user.is_verified && <UnverifiedEmailBanner email={user.email} />}
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-8">
         <aside className="hidden lg:sticky lg:top-36 lg:block">

@@ -78,4 +78,5 @@ export interface AccountOrder {
 export interface MessageResponse {
   message?: string;
   detail?: string;
+  msg?: string;
 }

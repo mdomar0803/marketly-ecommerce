@@ -22,6 +22,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { Product } from "@/lib/types/product";
+import { getMediaUrl } from "@/lib/media";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 
@@ -119,7 +120,7 @@ export default function ProductDetails({
         <div className="flex flex-col gap-4">
           <div className="relative aspect-square w-full overflow-hidden rounded-xl border bg-muted/30 shadow-sm">
             <Image
-              src={product.image_url || "/placeholder.svg"}
+              src={getMediaUrl(product.image_url) || "/placeholder.svg"}
               alt={product.title || "Product Image"}
               fill
               priority

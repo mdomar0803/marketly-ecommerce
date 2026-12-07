@@ -28,8 +28,22 @@ class SecuritySettings(BaseSettings):
     EMAIL_VERIFICATION_TOKEN_TIME_HOUR: int
     EMAIL_PASSWORD_RESET_TOKEN_HOUR: int
 
+    # Secure cookies require HTTPS. Local development runs on plain HTTP, so a
+    # `.env` value of `False` keeps the auth cookies working there. Default to
+    # the safe production value.
+    COOKIE_SECURE: bool = True
+
+    model_config = _base_config
+
+
+class AppSettings(BaseSettings):
+    # Origin of the storefront, used to build links that land in the browser
+    # (email verification and password reset).
+    FRONTEND_BASE_URL: str = "http://localhost:3000"
+
     model_config = _base_config
 
 
 db_settings = DatabaseSettings()
 security_settings = SecuritySettings()
+app_settings = AppSettings()

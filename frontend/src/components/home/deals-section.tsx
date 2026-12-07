@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 import { Product } from "@/lib/types/product";
+import { getMediaUrl } from "@/lib/media";
 
 export async function DealsSection() {
   const deals: Product[] = [];
@@ -21,7 +22,7 @@ export async function DealsSection() {
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-muted/60 dark:bg-muted/40">
               <Image
-                src={product.image_url}
+                src={getMediaUrl(product.image_url) ?? "/placeholder.svg"}
                 alt={product.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 25vw"

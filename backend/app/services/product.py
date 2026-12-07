@@ -70,6 +70,12 @@ class ProductService:
                 detail="Stock quantity cannot be negative.",
             )
 
+        if image_url is None or not image_url.filename:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Product image is required.",
+            )
+
         image_path = await save_upload_file(image_url, "images")
 
         categories = []
@@ -232,7 +238,7 @@ class ProductService:
             product.categories = category_result.scalars().all()
 
         for key, value in data.model_dump(
-            exclude={"category_id"}, exclude_none=True
+            exclude={"categories_ids"}, exclude_none=True
         ).items():
             setattr(product, key, value)
 

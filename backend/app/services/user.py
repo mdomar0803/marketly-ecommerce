@@ -8,6 +8,7 @@ from app.api.schemas.user import (
 )
 from fastapi import HTTPException, status
 from sqlmodel import select
+from app.config import app_settings
 from app.utils import (
     get_user_by_email,
     password_hash,
@@ -46,7 +47,7 @@ class UserService:
 
     async def email_verification_send(self, user: User):
         token = create_email_verification_token(user.id)
-        link = f"http://localhost:8000/account/verify?token={token}"
+        link = f"{app_settings.FRONTEND_BASE_URL}/verify-email?token={token}"
 
         print(f"Verify your email: {link}")
 
@@ -96,19 +97,22 @@ class UserService:
     ):
         user = await get_user_by_email(session, data.email)
 
+        # Respond identically whether or not the email is registered, so the
+        # endpoint cannot be used to enumerate accounts.
+        response = {
+            "msg": "If an account with that email exists, a password reset link has been sent."
+        }
+
         if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="User not found!",
-            )
+            return response
 
         token = create_password_reset_token(user.id)
 
-        link = f"http://localhost:8000/account/password-reset?token={token}"
+        link = f"{app_settings.FRONTEND_BASE_URL}/reset-password?token={token}"
 
         print(f"Reset your password: {link}")
 
-        return {"msg": "Password reset link sent!"}
+        return response
 
     async def verify_password_reset_token(
         self, session: AsyncSession, data: PasswordResetRequest

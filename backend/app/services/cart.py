@@ -57,11 +57,6 @@ class CartService:
                 status_code=status.HTTP_404_NOT_FOUND, detail="Product not found!"
             )
 
-        if product.stock_quantity < data.quantity:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="Insufficient stock"
-            )
-
         statement = await session.execute(
             select(CartItem).where(
                 CartItem.user_id == user_id, CartItem.product_id == data.product_id
@@ -70,9 +65,21 @@ class CartService:
         item = statement.scalar_one_or_none()
 
         if item:
+            # The line already exists, so the final quantity is what has to fit
+            # in stock — not just the incoming delta.
+            if product.stock_quantity < item.quantity + data.quantity:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST, detail="Insufficient stock"
+                )
+
             item.quantity += data.quantity
             item.price = product.price
         else:
+            if product.stock_quantity < data.quantity:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST, detail="Insufficient stock"
+                )
+
             item = CartItem(
                 user_id=user_id,
                 product_id=data.product_id,
@@ -172,8 +179,15 @@ class CartService:
             total=round(product.price * item.quantity, 2),
         )
 
-    async def delete_cart_item(self, session: AsyncSession, cart_item_id: str):
-        item = await session.get(CartItem, cart_item_id)
+    async def delete_cart_item(
+        self, session: AsyncSession, user_id: str, cart_item_id: str
+    ):
+        statement = await session.execute(
+            select(CartItem).where(
+                CartItem.id == cart_item_id, CartItem.user_id == user_id
+            )
+        )
+        item = statement.scalar_one_or_none()
 
         if not item:
             raise HTTPException(

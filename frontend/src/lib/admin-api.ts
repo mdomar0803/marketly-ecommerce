@@ -7,10 +7,6 @@ import type {
   ShippingStatusRecord,
 } from "@/lib/types/admin";
 
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-).replace(/\/$/, "");
-
 export interface CreateProductInput {
   title: string;
   description: string;
@@ -25,29 +21,6 @@ export interface UpdateProductInput {
   description: string;
   price: number;
   stockQuantity: number;
-}
-
-/**
- * The API stores image paths like `media\images\file.webp`.
- * The backend mounts the media folder at `/media`, so the dashboard has to
- * turn the stored value into something a browser can render.
- */
-export function getMediaUrl(storedPath?: string | null): string | null {
-  if (!storedPath) return null;
-
-  if (/^https?:\/\//i.test(storedPath)) return storedPath;
-
-  const normalized = storedPath.replace(/\\/g, "/").replace(/^\.\//, "");
-
-  if (normalized.startsWith("/")) {
-    return `${API_BASE_URL}${normalized}`;
-  }
-
-  if (normalized.startsWith("media/")) {
-    return `${API_BASE_URL}/${normalized}`;
-  }
-
-  return `${API_BASE_URL}/media/${normalized}`;
 }
 
 export async function createProduct(

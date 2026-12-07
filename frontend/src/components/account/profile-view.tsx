@@ -41,7 +41,8 @@ export function ProfileView() {
     try {
       const response = await sendVerificationEmail();
       setVerificationMessage(
-        response?.message ??
+        response?.msg ??
+          response?.message ??
           "Verification email queued. The API currently prints the link in the backend console.",
       );
     } catch (error) {

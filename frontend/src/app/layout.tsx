@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { ToastProvider } from "@/components/layout/toast-provider";
 import StoreProvider from "@/redux/provider";
 import { AuthProvider } from "@/context/auth-context";
 import { CartProvider } from "@/context/cart-context";
@@ -13,14 +14,14 @@ const lato = Lato({
   subsets: ["latin"],
   weight: ["300", "400", "700", "900"],
   display: "swap",
-  variable: "--font-sans",
+  variable: "--font-lato",
 });
 
 const quicksand = Quicksand({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-sans",
+  variable: "--font-quicksand",
 });
 
 export const metadata: Metadata = {
@@ -47,7 +48,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="--font-sans flex min-h-full flex-col bg-background text-foreground">
+      <body className="flex min-h-full flex-col bg-background text-foreground font-sans">
         <ThemeProvider>
           <StoreProvider>
             <AuthProvider>
@@ -55,6 +56,7 @@ export default function RootLayout({
                 <AppShell header={<Header />} footer={<Footer />}>
                   {children}
                 </AppShell>
+                <ToastProvider />
               </CartProvider>
             </AuthProvider>
           </StoreProvider>

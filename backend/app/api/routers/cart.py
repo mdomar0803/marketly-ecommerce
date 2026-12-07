@@ -49,6 +49,6 @@ async def decrease_quantity_by_product(
 
 @cart_router.delete("/delete/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_cart_item(
-    _user: Annotated[User, Depends(get_current_user)], session: SessionDep, item_id: str
+    user: Annotated[User, Depends(get_current_user)], session: SessionDep, item_id: str
 ):
-    await cart_service.delete_cart_item(session, item_id)
+    await cart_service.delete_cart_item(session, user.id, item_id)

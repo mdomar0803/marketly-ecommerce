@@ -16,11 +16,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { InlineAlert } from "@/components/admin/ui";
-import {
-  createProduct,
-  getMediaUrl,
-  updateProduct,
-} from "@/lib/admin-api";
+import { createProduct, updateProduct } from "@/lib/admin-api";
+import { getMediaUrl } from "@/lib/media";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { Category } from "@/lib/types/category";
 import type { Product } from "@/lib/types/product";

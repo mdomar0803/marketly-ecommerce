@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, Loader2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getMediaUrl } from "@/lib/media";
 import { Product } from "@/lib/types/product";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
@@ -58,7 +59,7 @@ export function ProductCard({ product }: ProductCardProps) {
           className="block h-full w-full"
         >
           <Image
-            src={product.image_url}
+            src={getMediaUrl(product.image_url) ?? "/placeholder.svg"}
             alt={product.title || "Product Image"}
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"

@@ -85,3 +85,33 @@ export async function sendVerificationEmail(): Promise<MessageResponse> {
     await authApi.post<MessageResponse>("/api/account/send-verification-email");
   return response.data;
 }
+
+export async function verifyEmail(token: string): Promise<MessageResponse> {
+  const response = await authApi.get<MessageResponse>("/api/account/verify-email", {
+    params: { token },
+  });
+  return response.data;
+}
+
+export async function sendPasswordResetEmail(
+  email: string,
+): Promise<MessageResponse> {
+  const response = await authApi.post<MessageResponse>(
+    "/api/account/send-password-reset-email",
+    { email },
+    jsonConfig,
+  );
+  return response.data;
+}
+
+export async function verifyPasswordResetToken(
+  token: string,
+  newPassword: string,
+): Promise<MessageResponse> {
+  const response = await authApi.post<MessageResponse>(
+    "/api/account/verify-password-reset-token",
+    { token, new_password: newPassword },
+    jsonConfig,
+  );
+  return response.data;
+}

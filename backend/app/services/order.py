@@ -204,6 +204,14 @@ class OrderService:
         order.status = OrderStatus.cancelled
         order.shipping_status.status = ShippingStatusEnum.cancelled
 
+        # Cancelling returns the reserved stock to the catalog so the units can
+        # be sold again.
+        for order_item in order.orderitems:
+            product = await session.get(Product, order_item.product_id)
+
+            if product:
+                product.stock_quantity += order_item.quantity
+
         await session.commit()
         await session.refresh(order)
 

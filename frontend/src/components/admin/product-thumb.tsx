@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 
-import { getMediaUrl } from "@/lib/admin-api";
+import { getMediaUrl } from "@/lib/media";
 import type { Product } from "@/lib/types/product";
 import { cn } from "@/lib/utils";
 

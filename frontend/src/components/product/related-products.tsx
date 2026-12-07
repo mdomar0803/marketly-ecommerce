@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/lib/types/product";
+import { getMediaUrl } from "@/lib/media";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -44,7 +45,7 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
             >
               <div className="relative aspect-square w-full overflow-hidden bg-muted/20">
                 <Image
-                  src={item.image_url || "/placeholder.svg"}
+                  src={getMediaUrl(item.image_url) || "/placeholder.svg"}
                   alt={item.title}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
