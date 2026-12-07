@@ -244,7 +244,7 @@ class OrderItem(SQLModel, table=True):
         primary_key=True, default_factory=uuid.uuid4, index=True
     )
     order_id: uuid.UUID = Field(
-        foreign_key="orders.id", ondelete="CASCADE", nullable=False, unique=True
+        foreign_key="orders.id", ondelete="CASCADE", nullable=False
     )
     product_id: uuid.UUID | None = Field(
         foreign_key="products.id", ondelete="SET NULL", nullable=True
@@ -286,7 +286,7 @@ class Payment(SQLModel, table=True):
     user_id: uuid.UUID = Field(
         foreign_key="users.id", ondelete="CASCADE", nullable=False
     )
-    amount: int = Field(nullable=False)
+    amount: float = Field(nullable=False)
     status: PaymentStatus = Field(default=PaymentStatus.pending, nullable=False)
     payment_gateway: PaymentGateway = Field(default=PaymentGateway.mock, nullable=False)
     is_paid: bool = Field(default=False)

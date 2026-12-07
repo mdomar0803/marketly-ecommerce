@@ -9,9 +9,14 @@ Marketly is a full-stack e-commerce platform with two independent packages:
 | Directory | Stack | Purpose |
 |---|---|---|
 | `backend/` | FastAPI, SQLModel, PostgreSQL (asyncpg), Alembic | REST API, auth, business logic |
-| `frontend/` | Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Redux Toolkit + RTK Query | Storefront UI |
+| `frontend/` | Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Redux Toolkit + RTK Query | Storefront, customer account, and admin console UI |
 
 There is no root `package.json`, no monorepo tooling, and no shared workspace. Each side is installed, run, and built independently. There are currently **no automated tests** in either package.
+
+Two git-ignored reference docs sit in `docs/`:
+`docs/api-list.md` (every endpoint) and `docs/features.md` (feature inventory + a sequenced
+**Phase 01–08** delivery plan). Consult them before starting non-trivial work; the phase plan
+is the roadmap for finishing the project.
 
 **No Testing Policy.** This project intentionally has no automated tests. Do not write, add, or introduce test files, test frameworks, test runners, or test-related tooling — no Jest, Vitest, React Testing Library, Playwright, Pytest, or equivalent, and no `test`/`e2e` scripts in `package.json`. Verify work by running the app manually and checking the result, as described in "Before You Finish". If a task seems to call for new test infrastructure, do not add it; mention the gap in your summary instead and let the user decide.
 
@@ -19,11 +24,12 @@ There is no root `package.json`, no monorepo tooling, and no shared workspace. E
 
 ```
 AGENTS.md                    # this file (untracked at time of writing)
+docs/                        # git-ignored reference docs: api-list.md, features.md
 backend/
   app/
     main.py                  # FastAPI app, CORS, /media static mount
     config.py                # pydantic-settings (db_settings, security_settings) — reads ./.env
-    utils.py                 # bcrypt hashing, JWT encode/decode, refresh tokens, upload + slug helpers
+    utils.py                 # bcrypt hashing, JWT encode/decode, refresh tokens, upload + slug + mock-id helpers
     api/
       routes.py              # master_router (prefix /api), mounts all domain routers
       dependencies.py        # get_current_user, require_admin
@@ -44,22 +50,28 @@ frontend/
       layout.tsx, page.tsx
       (auth)/login/page.tsx, (auth)/register/page.tsx
       account/               # layout, overview, orders, addresses, profile, security
+      admin/                 # layout, overview, products, categories, shipping, settings
       cart/page.tsx
       shop/page.tsx
       products/[slug]/page.tsx
+      about-us, contact-us, faq, privacy, returns, terms   # static content pages
     components/
       ui/                    # shadcn/ui primitives ("base-nova" style) — treat as vendor code
-      account/               # account shell, overview, orders, order sheet, addresses,
-                             # profile, security, shared dashboard UI
+      account/               # account shell, overview, orders, order sheet, timeline,
+                             # addresses, profile, security, shared dashboard UI
+      admin/                 # admin-shell, overview, products-manager, product-form-sheet,
+                             # categories-manager, shipping-manager, settings-panel,
+                             # confirm-dialog, product-thumb, shared admin UI (ui.tsx)
       cart/                  # cart-view (full /cart page: line items, steppers, summary)
       layout/                # header, nav-bar, mobile-nav, search-bar, user-dropdown,
-                             # cart-sheet (mini-cart), theme-toggle, footer,
-                             # footer-categories, newsletter-form
+                             # cart-sheet (mini-cart), theme-toggle, footer, footer-categories,
+                             # newsletter-form, app-shell
       home/                  # hero-carousel, deals-section
       product/               # products, product-tabs, product-card, product-details,
                              # related-products, load-more-products, skeletons, no-products
       shop/                  # shop-products, shop-sidebar, categories-sidebar, price-range-filter
       auth/                  # login-form, register-form
+      about/, contact/, faq/, legal/   # static content sections
     context/
       auth-context.tsx       # session state (user, login, logout, fetchUser)
       cart-context.tsx       # cart state + optimistic mutations; only loads when signed in
@@ -71,11 +83,15 @@ frontend/
       services/productApi.ts, categoryApi.ts
     lib/
       axios.ts               # auth axios instance, withCredentials, 401 refresh interceptor
-      account-api.ts, cart-api.ts   # session-bearing endpoint wrappers (axios)
+      account-api.ts, cart-api.ts, admin-api.ts   # session-bearing endpoint wrappers (axios)
+      admin-endpoints.ts     # static map of admin routes shown in the settings console
+      use-account-data.ts    # hooks for account orders + addresses
+      order-status.ts        # order lifecycle helpers (status meta, cancellable, tracking)
       api-error.ts           # getApiErrorMessage() for axios/fetch errors
       format.ts              # formatCurrency, formatDateTime, initials, ...
       utils.ts               # cn() = twMerge(clsx(...))
       types/                 # product.ts, category.ts, cart.ts, account.ts, admin.ts, nav-links.ts
+```
 
 There are no test directories, test files, or test scripts anywhere in this tree — this is intentional. Do not create them.
 
@@ -102,7 +118,7 @@ product_service = ProductService()
 
 Routers call `product_service.method(...)`, never `ProductService()`. Existing singletons: `user_service`, `product_service`, `cart_service`, `shipping_service`, `order_service`, `payment_service`.
 
-**Database access.** Always use the injected `SessionDep`, never create a session manually. Use `sqlmodel.select()` for queries. Use `selectinload` for relationship loading — the codebase relies on it to avoid lazy-load errors on async sessions.
+**Database access.** Always use the injected `SessionDep`, never create a session manually. Use `sqlmodel.select()` for queries. Use `selectinload` for relationship loading — the codebase relies on it to avoid lazy-load errors on async sessions. Note several relationships (`Order.shipping_address`, `Order.shipping_status`, `OrderItem.product`) already use `lazy="selectin"`; `Order.orderitems` must still be eager-loaded explicitly.
 
 ```python
 statement = (
@@ -113,7 +129,7 @@ statement = (
 result = await session.execute(statement)
 ```
 
-**Models.** UUID primary keys with `default_factory=uuid.uuid4`; timestamps via `get_now()` (UTC). Tables: `users`, `refresh_tokens`, `products`, `categories`, `product_category` (link), `cart_items`, `shipping_address`, `shipping_status`, `orders`, `order_items`, `payments`. Enums: `OrderStatus`, `PaymentStatus`, `PaymentGateway`, `ShippingStatusEnum`. Money columns are `float` (`Product.price`, `CartItem.price`, `Order.total_price`), except `Payment.amount`, which is an `int`.
+**Models.** UUID primary keys with `default_factory=uuid.uuid4`; timestamps via `get_now()` (UTC). Tables: `users`, `refresh_tokens`, `products`, `categories`, `product_category` (link), `cart_items`, `shipping_address`, `shipping_status`, `orders`, `order_items`, `payments`. Enums: `OrderStatus`, `PaymentStatus`, `PaymentGateway`, `ShippingStatusEnum`. **All money columns are `float`** (`Product.price`, `CartItem.price`, `Order.total_price`, `Payment.amount`). `OrderItem.order_id` is **not** unique (an order has many items).
 
 **Auth.** `get_current_user` reads the `access_token` HTTP-only cookie, decodes the JWT (`sub` = user UUID), and loads the user. Protected routes use `Annotated[User, Depends(get_current_user)]`; admin-only routes use `Annotated[User, Depends(require_admin)]` (requires `is_admin`). Never accept a user id from the request body for ownership checks — always scope queries by `user.id` from the dependency.
 
@@ -121,7 +137,9 @@ result = await session.execute(statement)
 
 **Schema conventions.** Pydantic models inherit `Base` → `Create`/`Update` → `Out`. `*Out` schemas set `model_config = {"from_attributes": True}`. Paginated product responses use `PaginatedProductOut` (`total`, `page`, `limit`, `items`). Password change/reset schemas enforce min length + mixed case + at least one digit.
 
-**Money and stock.** Use `Decimal` for arithmetic in `order_service.checkout`, then cast to `float` when persisting to `total_price`. Cart prices are snapshotted when added and compared against the current product price at checkout — a mismatch raises `400 Price mismatch`. Stock is decremented in the same transaction. Cart rows are locked with `.with_for_update()`.
+**Money and stock (checkout).** `order_service.checkout` loads the user's cart rows with `.with_for_update()`, validates stock and the price snapshot for **every** line (`400 Price mismatch` / `400 Insufficient stock`), and sums the total with `Decimal`, casting to `float` only when persisting. It builds **one** `Order` from all cart items (never per item), requires the shipping address to belong to the user, then creates the payment, marks the order `confirmed`, creates a `pending` shipping status, decrements stock, and deletes the cart rows — all in a single transaction that the service commits itself.
+
+**Payments (mock only for now).** `PaymentCreate.amount` is an **optional `float`**: the cart total is authoritative, and a supplied amount must match it (within `0.01`). `payment_service.create_payment(session, data, user_id, order_id, amount)` owns only the payment row and **flushes without committing** — the caller (`order_service.checkout`) owns the transaction so a failed payment rolls back the whole checkout. The `mock` gateway succeeds by default; pass `simulate_success=False` to force a decline (returns `400 Payment Failed!`). The `razorpay` branch raises `501 Not Implemented`. Mock reference ids come from `generate_mock_ids()`, which returns a `(pg_order_id, pg_payment_id, pg_signature)` **tuple** of `MOCK-OD-…` / `MOCK-PY-…` / `MOCK-SI-…` strings.
 
 **File uploads.** Product create/update are `multipart/form-data`, not JSON: `Form(...)` fields plus `image_url: UploadFile | None`. `save_upload_file` writes to `media/<sub_dir>/` and returns the filesystem path (e.g. `media\images\<uuid>.webp`), served at `/media/...`. The raw stored value is not a usable URL — see Known Gaps.
 
@@ -131,18 +149,22 @@ result = await session.execute(statement)
 
 **Path alias.** `@/` maps to `frontend/src/`.
 
-**Server vs client components.** Components using hooks, Redux, or browser APIs need `"use client"` at the top of the file. `context/auth-context.tsx`, `context/theme-context.tsx`, `redux/provider.tsx`, and all interactive components follow this. Server components that need data (`components/product/products.tsx`, `shop/shop-sidebar.tsx`, `layout/footer-categories.tsx`) create a per-request store via `makeStore()` and dispatch RTK Query endpoints directly.
+**Server vs client components.** Components using hooks, Redux, or browser APIs need `"use client"` at the top of the file. `context/auth-context.tsx`, `context/theme-context.tsx`, `redux/provider.tsx`, and all interactive components follow this. Server components that need data (`components/product/products.tsx`, `components/layout/footer-categories.tsx`, `components/shop/shop-sidebar.tsx`) create a per-request store via `makeStore()` and dispatch RTK Query endpoints directly.
 
-**Provider tree.** `app/layout.tsx` nests `ThemeProvider` → `StoreProvider` → `AuthProvider` → `CartProvider` around `Header`, `<main>`, and `Footer`. New global providers belong in this tree.
+**Provider tree.** `app/layout.tsx` nests `ThemeProvider` → `StoreProvider` → `AuthProvider` → `CartProvider` around an `AppShell` that receives the server-rendered `Header` and `Footer` as slots. `AppShell` (`components/layout/app-shell.tsx`, client) hides the storefront chrome on `/admin` routes. New global providers belong in this tree.
 
 **Two distinct data-fetching paths — pick deliberately.**
 
 1. **RTK Query** (`redux/services/*Api.ts`) for product/category reads. Endpoints are defined in the API slice, hooks are exported from the bottom of the file, and components call `useGetProductsQuery(...)`. Do not call `authApi` for these. Both slices currently use a plain `fetchBaseQuery`, even though `redux/api/baseQuery.ts` exports `baseQueryWithReauth` — wire that in if an endpoint needs session handling.
-2. **Axios** (`lib/axios.ts`) for auth and anything session-bearing. It sets `withCredentials: true`, sends form-urlencoded by default, and installs a response interceptor that, on a `401`, posts to `/api/account/refresh` and replays the original request once (`_retry` flag). Reuse this instance rather than creating new axios clients.
+2. **Axios** (`lib/axios.ts`) for auth and anything session-bearing. It sets `withCredentials: true`, sends form-urlencoded by default, and installs a response interceptor that, on a `401`, posts to `/api/account/refresh` and replays the original request once (`_retry` flag). Reuse this instance rather than creating new axios clients. Session-bearing wrappers live in `lib/account-api.ts`, `lib/cart-api.ts`, and `lib/admin-api.ts`.
 
-**Auth context.** `useAuth()` exposes `{ user, setUser, isLoading, login, logout, fetchUser }`; `/api/account/me` is fetched on mount. The login form posts directly through `authApi` (form-urlencoded) and then calls `fetchUser()`; the context's `login()` helper is currently unused and posts JSON, so do not reuse it against the form endpoint.
+**Auth context.** `useAuth()` exposes `{ user, setUser, isLoading, login, logout, fetchUser }`; `/api/account/me` is fetched on mount. The login form posts directly through `authApi` (form-urlencoded) and then calls `fetchUser()`; the context's `login()` helper posts JSON and is not used by the form, so do not reuse it against the form endpoint.
 
 **Cart context.** `useCart()` exposes `{ cart, itemCount, isLoading, error, addItem, increaseItem, decreaseItem, removeItem, clearCart, refreshCart, clearError }`. It lives in `context/cart-context.tsx`, only fetches while a user is signed in, clears on logout, and wraps the axios wrappers in `lib/cart-api.ts`. Quantity/remove/clear mutations update optimistically and roll back on failure, then re-fetch from `GET /api/carts/`. `POST /api/carts/add` sends JSON, so it passes an explicit `Content-Type: application/json` (the shared axios instance defaults to form-urlencoded). The header `CartSheet` mini-cart, `ProductCard`, `ProductDetails`, and the `/cart` page all read from this one provider — keep them in sync through it rather than fetching the cart separately.
+
+**Admin console.** `/admin` (`app/admin/`, `components/admin/`) is a self-contained dashboard that guards on `user.is_admin` and shows an "admin access required" screen otherwise. It reads catalog data through the same RTK Query slices and calls admin endpoints through axios (`lib/admin-api.ts`), listing its route map from `lib/admin-endpoints.ts`.
+
+**Account area.** `/account` (`app/account/`, `components/account/`) is a guarded, breadcrumbed dashboard; order/address data comes from the `use-account-data.ts` hooks, which wrap `lib/account-api.ts`.
 
 **Theme context.** `useTheme()` exposes `{ theme, resolvedTheme, setTheme, toggleTheme }` with `light | dark | system`, persisted under the `marketly-theme` localStorage key; it toggles the `dark` class on `<html>`. The `ThemeToggle` component lives in `components/layout/theme-toggle.tsx`.
 
@@ -154,7 +176,7 @@ result = await session.execute(statement)
 
 **Icons.** `lucide-react` is the main icon set. `react-icons` is also installed and used in the footer for social icons.
 
-**Forms.** `react-hook-form` + `@hookform/resolvers/zod`. Existing forms are in `components/auth/login-form.tsx` and `register-form.tsx` — match their structure (schema at top, inline field errors, server error banner, loading state).
+**Forms.** `react-hook-form` + `@hookform/resolvers/zod`. Existing examples: `components/auth/login-form.tsx`, `register-form.tsx`, `components/account/addresses-view.tsx`, `security-view.tsx`, and `components/contact/contact-form.tsx` — match their structure (schema at top, inline field errors, server error banner, loading state).
 
 **Toasts.** `react-toastify` is installed and used in `register-form.tsx`, but no `<ToastContainer />` is mounted yet. Add one in `app/layout.tsx` before relying on toasts.
 
@@ -164,7 +186,7 @@ result = await session.execute(statement)
 
 ## API Surface
 
-All routes are mounted under `/api` in `backend/app/api/routes.py`.
+All routes are mounted under `/api` in `backend/app/api/routes.py`. The full list lives in `docs/api-list.md`.
 
 | Prefix | Endpoint | Notes |
 |---|---|---|
@@ -178,20 +200,20 @@ All routes are mounted under `/api` in `backend/app/api/routes.py`.
 | | `POST /send-password-reset-email`, `POST /verify-password-reset-token` | prints link / consumes `{ token, new_password }` |
 | | `GET /admin` | requires `require_admin` |
 | `/api/products` | `POST /category`, `GET /category`, `DELETE /category/{id}` | create/delete are admin-only |
-| | `POST /` | admin, multipart with optional `image_url` file |
+| | `POST /` | admin, multipart, image required |
 | | `GET /` | paginated; `categories` (repeatable), `limit` default 5 max 100, `page` default 1 |
 | | `GET /search` | `categories`, `title`, `description`, `min_price`, `max_price`, `limit`, `page` |
 | | `GET /{slug}` | single product |
-| | `PATCH /{id}`, `DELETE /{id}` | admin, multipart / 204 |
+| | `PATCH /{id}`, `DELETE /{id}` | admin, multipart / 204 (PATCH categories currently 422s — see Known Gaps) |
 | `/api/carts` | `GET /` | `CartSummary { items, total_quantity, total_price }` |
 | | `POST /add` | `{ product_id, quantity }`; snapshots product price |
 | | `PATCH /increase/{product_id}`, `PATCH /decrease/{product_id}` | delta ±1; deletes at zero |
-| | `DELETE /delete/{item_id}` | 204 |
+| | `DELETE /delete/{item_id}` | 204 (not user-scoped — see Known Gaps) |
 | `/api/shippings` | `POST/GET /addresses`, `GET/PATCH/DELETE /addresses/{id}` | addresses are user-scoped |
 | | `GET /status/{order_id}` | user-scoped |
 | | `PATCH /status/{order_id}` | admin; `{ status }` |
-| `/api/orders` | `POST /checkout` | `{ amount: int, shipping_address_id, gateway: "mock" \| "razorpay", simulate_success? }` |
-| | `GET /`, `GET /{id}`, `PATCH /cancel/{id}` | cancel only while shipping status is `pending` |
+| `/api/orders` | `POST /checkout` | `{ shipping_address_id, amount?: float, gateway?: "mock" \| "razorpay" (default mock), simulate_success? }`; mock only |
+| | `GET /`, `GET /{id}`, `PATCH /cancel/{id}` | cancel only while shipping status is `pending` (no restock yet) |
 | `/api/payments` | `GET /`, `GET /{order_id}` | user-scoped |
 
 Product listing is paginated (`limit` default 5, max 100; `page` default 1). Filtering by category, title, description, and min/max price goes through `GET /api/products/search`.
@@ -231,20 +253,21 @@ Commit messages are short, lowercase, imperative, and describe the change — e.
 
 ## Known Gaps and Gotchas
 
-These are current behaviors to account for; fix them deliberately rather than assuming the happy path works.
+These are current behaviors to account for; fix them deliberately rather than assuming the happy path works. Each maps to a phase in `docs/features.md`.
 
-- **Checkout is disabled in the cart UI.** The `/cart` page and header mini-cart are fully wired to `/api/carts/*` (list, add, increase/decrease, remove, clear), but "Proceed to checkout" is intentionally disabled because checkout/payment is not usable yet: `services/order.py` breaks on multi-item carts, `OrderItem.order_id` is `unique=True`, and `PaymentCreate.amount` is an `int` while cart totals are floats. Wiring checkout requires fixing those first.
-- **Cart delete is not user-scoped.** `DELETE /api/carts/delete/{item_id}` deletes by id alone — an IDOR to fix when touching cart code. The UI only sends ids from the current user's fetched cart, which limits the blast radius but does not fix the endpoint.
-- **Product images.** `save_upload_file` returns a filesystem path (`media\images\...`), but the frontend renders `Product.image_url` directly in `next/image`. A usable value needs the API origin + `/media/` prefix. Also `create_product` calls `save_upload_file` even when no file is supplied, which raises.
-- **Product PATCH schema.** `ProductUpdate.categories_ids` is typed `list[int]` although category ids are UUIDs, and the router accepts the image as `Form` instead of `File`; updating categories currently 422s.
-- **Razorpay is unimplemented.** The `razorpay` branch of `payment_service.create_payment` is `pass`, leaving status/PG ids unbound.
+- **Checkout UI is not built.** The backend checkout works for the **mock** gateway, but the `/cart` "Proceed to checkout" button is still disabled and there is no `/checkout` page. Building that UI is Phase 03.
+- **Cart delete is not user-scoped.** `DELETE /api/carts/delete/{item_id}` deletes by id alone — an IDOR. `cart_service.add_to_cart` can also increment past available stock when the line already exists.
+- **Cancel does not restock.** `order_service.cancel_order` flips the order/shipping statuses but leaves `Product.stock_quantity` unchanged.
+- **Product images.** `save_upload_file` returns a filesystem path (`media\images\...`), but the storefront renders `Product.image_url` directly in `next/image`; a usable value needs the API origin + `/media/` prefix. `lib/admin-api.ts` already exports `getMediaUrl` for this — extract it if you need it on the storefront. Also `create_product` calls `save_upload_file` even when no file is supplied, which raises.
+- **Product PATCH schema.** `ProductUpdate.categories_ids` is typed `list[int]` although category ids are UUIDs, the router accepts the image as `Form` instead of `File`, and `update_product_by_id` excludes the wrong field name (`category_id` vs `categories_ids`); updating categories currently 422s.
+- **Razorpay returns `501`.** `payment_service.create_payment` implements `mock` only; the `razorpay` branch raises `501 Not Implemented`.
 - **Address cardinality.** `User.shipping_address` is a scalar relationship, but the API allows multiple addresses.
 - **Cookies are `secure=True`** on login/refresh while local development is plain HTTP; browsers may drop them outside localhost.
-- **Missing frontend routes.** Nav/footer link to `/about-us`, `/contact-us`, `/faq`, `/terms`, `/privacy`, `/returns`, `/forgot-password` — none are implemented. (`/cart` now exists.)
+- **Missing frontend routes.** Only the recovery/verification pages are still missing: `/forgot-password`, `/reset-password`, `/verify-email`. (`/about-us`, `/contact-us`, `/faq`, `/terms`, `/privacy`, `/returns`, and `/cart` all exist now.)
+- **Email features only print links** (`user_service.email_verification_send`, `password_reset_email_send`) and the links point at backend URLs (`http://localhost:8000/account/...`), not the frontend. `send-password-reset-email` also returns `404` for unknown emails (user enumeration).
 - **Undeclared dependencies.** `zod` and `@radix-ui/react-slot` are imported but absent from `package.json` (currently resolved transitively). Declare them explicitly when touching auth/buttons.
 - **Font tokens.** `app/globals.css` maps `--font-sans` to itself and `--font-heading` is never defined; `layout.tsx` gives both Lato and Quicksand the same `--font-sans` variable.
-- **Placeholder UI.** `DealsSection` renders an empty product array, the newsletter form only prevents submit, and the desktop "Browse All Categories" dropdown is commented out.
-- **Email features only print links** (`user_service.email_verification_send`, `password_reset_email_send`).
+- **Placeholder UI.** `DealsSection` renders an empty product array, the newsletter form only prevents submit, the contact form confirms locally without an endpoint, and the desktop "Browse All Categories" dropdown + mobile-nav categories are commented out.
 - **No tests or CI.** This is deliberate — see the "No Testing Policy" above. Do not add test files or test tooling. Verify changes by running both servers manually.
 
 ## Before You Finish
@@ -254,5 +277,6 @@ These are current behaviors to account for; fix them deliberately rather than as
 - Never commit `.env` files or anything under `backend/venv/`; avoid adding new files under `backend/media/` (existing images are tracked, but uploads belong in storage).
 - Confirm CORS still permits the frontend origin if you change `backend/app/main.py`.
 - When adding a backend endpoint, keep the `router → schema → service → model` split and scope queries by the authenticated `user.id`.
+- Keep money as `float` in models/schemas and do `Decimal` arithmetic inside `order_service.checkout`; the transaction is committed by the service that starts it.
 - When adding a frontend data hook, use the matching API slice (RTK Query for catalog reads, Axios for session-bearing calls) and keep filters in `productFilterSlice`.
 - Do not add or run automated tests. Verify by running the app manually (`npm run dev` + `uvicorn`) and checking the changed flow in the browser.

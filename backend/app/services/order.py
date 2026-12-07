@@ -46,6 +46,7 @@ class OrderService:
         total_price = Decimal("0.0")
         order_items: list[OrderItem] = []
 
+        # Validate every line first, then build a single order for the whole cart.
         for item in cart_items:
             if not item.product:
                 continue
@@ -70,78 +71,92 @@ class OrderService:
                 )
             )
 
-            if abs(total_price - Decimal(str(payment_data.amount))) > Decimal("0.01"):
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Payment amount does not match cart total",
-                )
-
-            address = await session.get(
-                ShippingAddress, payment_data.shipping_address_id
+        if not order_items:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cart has no purchasable items",
             )
 
-            if not address or address.user_id != user_id:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Invalid shipping address",
-                )
-
-            order = Order(
-                user_id=user_id,
-                total_price=float(total_price),
-                shipping_address_id=payment_data.shipping_address_id,
+        # The client may omit the amount; the cart total is authoritative. When it
+        # is supplied it must match, so a tampered amount cannot underpay the order.
+        if payment_data.amount is not None and (
+            abs(total_price - Decimal(str(payment_data.amount))) > Decimal("0.01")
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Payment amount does not match cart total",
             )
 
-            session.add(order)
-            await session.flush()
+        address = await session.get(
+            ShippingAddress, payment_data.shipping_address_id
+        )
 
-            payment = await payment_service.create_payment(
-                session=session, data=payment_data, user_id=user_id, order_id=order.id
+        if not address or address.user_id != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid shipping address",
             )
 
-            if not payment.is_paid:
-                await session.rollback()
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST, detail="Payment Failed!"
-                )
+        order = Order(
+            user_id=user_id,
+            total_price=float(total_price),
+            shipping_address_id=payment_data.shipping_address_id,
+        )
 
-            order.status = OrderStatus.confirmed
-            session.add(order)
+        session.add(order)
+        await session.flush()
 
-            shipping_status = ShippingStatus(
-                order_id=order.id,
-                status=ShippingStatusEnum.pending,
+        payment = await payment_service.create_payment(
+            session=session,
+            data=payment_data,
+            user_id=user_id,
+            order_id=order.id,
+            amount=float(total_price),
+        )
+
+        if not payment.is_paid:
+            await session.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Payment Failed!"
             )
 
-            session.add(shipping_status)
+        order.status = OrderStatus.confirmed
+        session.add(order)
 
-            for oi in order_items:
-                oi.order_id = order.id
-                session.add(oi)
+        shipping_status = ShippingStatus(
+            order_id=order.id,
+            status=ShippingStatusEnum.pending,
+        )
 
-                product = await session.get(Product, oi.product_id)
+        session.add(shipping_status)
 
-                if product:
-                    product.stock_quantity -= oi.quantity
+        for oi in order_items:
+            oi.order_id = order.id
+            session.add(oi)
 
-            for item in cart_items:
-                await session.delete(item)
+            product = await session.get(Product, oi.product_id)
 
-            await session.commit()
-            await session.refresh(order)
+            if product:
+                product.stock_quantity -= oi.quantity
 
-            statement = (
-                select(Order)
-                .where(Order.id == order.id)
-                .options(
-                    selectinload(Order.orderitems),
-                    selectinload(Order.shipping_address),
-                    selectinload(Order.shipping_status),
-                )
+        for item in cart_items:
+            await session.delete(item)
+
+        await session.commit()
+        await session.refresh(order)
+
+        statement = (
+            select(Order)
+            .where(Order.id == order.id)
+            .options(
+                selectinload(Order.orderitems),
+                selectinload(Order.shipping_address),
+                selectinload(Order.shipping_status),
             )
-            result = await session.execute(statement)
+        )
+        result = await session.execute(statement)
 
-            return result.scalar_one()
+        return result.scalar_one()
 
     async def get_placed_order_for_user(self, session: AsyncSession, user_id: str):
         statement = (
