@@ -11,6 +11,29 @@ Base URL in local development: `http://localhost:8000` (interactive docs at `/do
 
 ---
 
+## Home — `/api/home`
+
+Router: `backend/app/api/routers/home.py`
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| `GET` | `/api/home` | None | — | `HomePageOut` |
+
+`HomePageOut` aggregates the storefront home page in one request:
+
+- `featured_categories: HomeCategoryOut[]` — counts and a representative image per category, most populated first
+- `popular_products: ProductOut[]` — featured products, filled with best sellers
+- `daily_best_sells: ProductOut[]` — ordered by `sold_count`
+- `deals_of_the_day: ProductOut[]` — products with `original_price > price`, biggest discount first (falls back to newest)
+- `top_selling`, `trending_products`, `recently_added`, `top_rated: ProductOut[]`
+
+**Schemas**
+
+- `HomeCategoryOut` — `id: UUID`, `name`, `slug`, `product_count: int`, `image_url: str | None`
+- `HomePageOut` — the lists above
+
+---
+
 ## Account — `/api/account`
 
 Router: `backend/app/api/routers/user.py`
@@ -67,21 +90,30 @@ Router: `backend/app/api/routers/product.py`
 
 - `title: str` (required)
 - `description: str | None`
+- `brand: str | None`
 - `price: float` (required, `> 0`)
+- `original_price: float | None` (compare-at price, `> 0`)
 - `stock_quantity: int` (required, `>= 0`)
+- `rating: float` (default `0`, `0–5`)
+- `review_count: int` (default `0`, `>= 0`)
+- `sold_count: int` (default `0`, `>= 0`)
+- `is_featured: bool` (default `false`)
+- `is_trending: bool` (default `false`)
 - `category_ids: UUID[]`
 - `image_url: UploadFile | None`
 
 **`PATCH /{product_id}` multipart form** (all optional)
 
-- `title`, `description`, `price`, `stock_quantity`, `category_ids`, `image_url`
+- `title`, `description`, `brand`, `price`, `original_price`, `stock_quantity`,
+  `rating`, `review_count`, `sold_count`, `is_featured`, `is_trending`,
+  `category_ids`, `image_url`
 
 **Schemas**
 
 - `CategoryCreate` — `name: str`
 - `CategoryOut` — `id: UUID`, `name: str`, `slug: str`
-- `ProductCreate` — `title`, `description`, `price`, `stock_quantity`, `category_ids: UUID[] | None`
-- `ProductOut` — `id`, `title`, `description`, `slug`, `price`, `categories: CategoryOut[]`, `image_url: str | None`
+- `ProductCreate` — `title`, `description`, `brand`, `price`, `original_price`, `stock_quantity`, `rating`, `review_count`, `sold_count`, `is_featured`, `is_trending`, `category_ids: UUID[] | None`
+- `ProductOut` — `id`, `title`, `description`, `slug`, `brand`, `price`, `original_price`, `stock_quantity`, `rating`, `review_count`, `sold_count`, `is_featured`, `is_trending`, `categories: CategoryOut[]`, `image_url: str | None`
 - `ProductUpdate` — `title`, `description`, `price`, `stock_quantity`, `image_url`, `categories_ids` *(typed `list[int]` — see gotcha below)*
 - `PaginatedProductOut` — `total: int`, `page: int`, `limit: int`, `items: ProductOut[]`
 
@@ -194,10 +226,11 @@ Router: `backend/app/api/routers/payment.py`
 
 | Domain | Prefix | Endpoints |
 |---|---|---|
+| Home | `/api/home` | 1 |
 | Account | `/api/account` | 11 |
 | Products & Categories | `/api/products` | 9 |
 | Cart | `/api/carts` | 5 |
 | Shipping | `/api/shippings` | 7 |
 | Orders | `/api/orders` | 4 |
 | Payments | `/api/payments` | 2 |
-| **Total** | | **38** (+ root and `/media`) |
+| **Total** | | **39** (+ root and `/media`) |

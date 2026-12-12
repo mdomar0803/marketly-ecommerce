@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,20 @@ const slides = [
 export function HeroCarousel() {
   const [active, setActive] = useState(0);
   const slide = slides[active];
+
+  const handleCtaClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (!href.startsWith("#")) return;
+
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+
+    event.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", href);
+  };
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border/70 bg-muted shadow-sm">
@@ -62,7 +76,12 @@ export function HeroCarousel() {
             asChild
             className="shadow-lg shadow-primary/20 hover:shadow-primary/30"
           >
-            <Link href={slide.cta.href}>{slide.cta.label}</Link>
+            <Link
+              href={slide.cta.href}
+              onClick={(event) => handleCtaClick(event, slide.cta.href)}
+            >
+              {slide.cta.label}
+            </Link>
           </Button>
         </div>
       </div>

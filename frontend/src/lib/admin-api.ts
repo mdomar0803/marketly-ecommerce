@@ -13,8 +13,15 @@ import type {
 export interface CreateProductInput {
   title: string;
   description: string;
+  brand?: string;
   price: number;
+  originalPrice?: number | null;
   stockQuantity: number;
+  rating?: number;
+  reviewCount?: number;
+  soldCount?: number;
+  isFeatured?: boolean;
+  isTrending?: boolean;
   categoryIds: string[];
   image: File;
 }
@@ -22,8 +29,15 @@ export interface CreateProductInput {
 export interface UpdateProductInput {
   title: string;
   description: string;
+  brand?: string;
   price: number;
+  originalPrice?: number | null;
   stockQuantity: number;
+  rating?: number;
+  reviewCount?: number;
+  soldCount?: number;
+  isFeatured?: boolean;
+  isTrending?: boolean;
   categoryIds?: string[];
   image?: File | null;
 }
@@ -61,6 +75,20 @@ export async function createProduct(
     formData.append("description", input.description.trim());
   }
 
+  if (input.brand?.trim()) {
+    formData.append("brand", input.brand.trim());
+  }
+
+  if (input.originalPrice != null) {
+    formData.append("original_price", String(input.originalPrice));
+  }
+
+  formData.append("rating", String(input.rating ?? 0));
+  formData.append("review_count", String(input.reviewCount ?? 0));
+  formData.append("sold_count", String(input.soldCount ?? 0));
+  formData.append("is_featured", String(input.isFeatured ?? false));
+  formData.append("is_trending", String(input.isTrending ?? false));
+
   input.categoryIds.forEach((categoryId) => {
     formData.append("category_ids", categoryId);
   });
@@ -80,6 +108,34 @@ export async function updateProduct(
   formData.append("description", input.description);
   formData.append("price", String(input.price));
   formData.append("stock_quantity", String(input.stockQuantity));
+
+  if (input.brand !== undefined) {
+    formData.append("brand", input.brand.trim());
+  }
+
+  if (input.originalPrice != null) {
+    formData.append("original_price", String(input.originalPrice));
+  }
+
+  if (input.rating !== undefined) {
+    formData.append("rating", String(input.rating));
+  }
+
+  if (input.reviewCount !== undefined) {
+    formData.append("review_count", String(input.reviewCount));
+  }
+
+  if (input.soldCount !== undefined) {
+    formData.append("sold_count", String(input.soldCount));
+  }
+
+  if (input.isFeatured !== undefined) {
+    formData.append("is_featured", String(input.isFeatured));
+  }
+
+  if (input.isTrending !== undefined) {
+    formData.append("is_trending", String(input.isTrending));
+  }
 
   input.categoryIds?.forEach((categoryId) => {
     formData.append("category_ids", categoryId);

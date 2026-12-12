@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,6 +8,7 @@ import { Check, Eye, Loader2, ShoppingCart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { ProductImage } from "@/components/product/product-image";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 import { formatCurrency } from "@/lib/format";
@@ -62,8 +62,8 @@ function RelatedProductCard({ item }: { item: Product }) {
   return (
     <Card className="group overflow-hidden rounded-xl border bg-card transition-all duration-300 hover:shadow-md flex flex-col justify-between">
       <div className="relative aspect-square w-full overflow-hidden bg-muted/20">
-        <Image
-          src={getMediaUrl(item.image_url) || "/placeholder.svg"}
+        <ProductImage
+          src={getMediaUrl(item.image_url)}
           alt={item.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"

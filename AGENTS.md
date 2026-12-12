@@ -66,9 +66,12 @@ frontend/
       layout/                # header, nav-bar, mobile-nav, search-bar, user-dropdown,
                              # cart-sheet (mini-cart), theme-toggle, footer, footer-categories,
                              # newsletter-form, app-shell
-      home/                  # hero-carousel, deals-section
+      home/                  # featured-categories, promo-banners, popular-products,
+                             # daily-best-sells, deals-of-the-day, product-highlights,
+                             # home-benefits (legacy: hero-carousel, deals-section)
       product/               # products, product-tabs, product-card, product-details,
-                             # related-products, load-more-products, skeletons, no-products
+                             # add-to-cart-button, rating, product-image, related-products,
+                             # load-more-products, skeletons, no-products
       shop/                  # shop-products, shop-sidebar, categories-sidebar, price-range-filter
       auth/                  # login-form, register-form
       about/, contact/, faq/, legal/   # static content sections
@@ -190,6 +193,7 @@ All routes are mounted under `/api` in `backend/app/api/routes.py`. The full lis
 
 | Prefix | Endpoint | Notes |
 |---|---|---|
+| `/api/home` | `GET /` | aggregated storefront home page payload (categories, popular, best sellers, deals, highlights) |
 | `/api/account` | `POST /register` | JSON `{ email, name, password }` → `UserOut` |
 | | `POST /login` | **form-urlencoded** `username` + `password` (OAuth2PasswordRequestForm); sets both cookies |
 | | `GET /me` | current user |

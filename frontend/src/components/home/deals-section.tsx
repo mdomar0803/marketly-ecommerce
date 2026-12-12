@@ -1,10 +1,10 @@
 import Link from "next/link";
-import Image from "next/image";
 
 import { productApi } from "@/redux/services/productApi";
 import { makeStore } from "@/redux/store";
 import { formatCurrency } from "@/lib/format";
 import { getMediaUrl } from "@/lib/media";
+import { ProductImage } from "@/components/product/product-image";
 import type { Product } from "@/lib/types/product";
 
 export async function DealsSection() {
@@ -54,8 +54,8 @@ export async function DealsSection() {
             className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg dark:hover:shadow-primary/5"
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-muted/60 dark:bg-muted/40">
-              <Image
-                src={getMediaUrl(product.image_url) ?? "/placeholder.svg"}
+              <ProductImage
+                src={getMediaUrl(product.image_url)}
                 alt={product.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 25vw"

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +22,10 @@ import {
 } from "lucide-react";
 import { Product } from "@/lib/types/product";
 import { getMediaUrl } from "@/lib/media";
+import { formatCurrency } from "@/lib/format";
+import { getDiscountPercent } from "@/lib/product";
+import { ProductImage } from "@/components/product/product-image";
+import { Rating } from "@/components/product/rating";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 
@@ -124,13 +127,15 @@ export default function ProductDetails({
     );
   }
 
+  const discount = getDiscountPercent(product.price, product.original_price);
+
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="flex flex-col gap-4">
           <div className="relative aspect-square w-full overflow-hidden rounded-xl border bg-muted/30 shadow-sm">
-            <Image
-              src={getMediaUrl(product.image_url) || "/placeholder.svg"}
+            <ProductImage
+              src={getMediaUrl(product.image_url)}
               alt={product.title || "Product Image"}
               fill
               priority
@@ -171,11 +176,32 @@ export default function ProductDetails({
               <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 {product.title}
               </h1>
-              <div className="mt-4 flex items-baseline gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <span className="text-3xl font-extrabold text-primary">
-                  ${product.price?.toFixed(2)}
+                  {formatCurrency(product.price)}
                 </span>
+                {discount !== null && product.original_price && (
+                  <>
+                    <span className="text-lg text-muted-foreground line-through">
+                      {formatCurrency(product.original_price)}
+                    </span>
+                    <Badge variant="sale">-{discount}% off</Badge>
+                  </>
+                )}
               </div>
+              {((product.rating ?? 0) > 0 ||
+                (product.review_count ?? 0) > 0) && (
+                <Rating
+                  value={product.rating}
+                  count={product.review_count}
+                  className="mt-3"
+                />
+              )}
+              {product.brand && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Brand: {product.brand}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-2">

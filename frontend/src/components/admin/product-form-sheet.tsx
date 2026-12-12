@@ -43,6 +43,19 @@ export function ProductFormSheet({
   const [stock, setStock] = useState(
     product ? String(product.stock_quantity) : "0",
   );
+  const [brand, setBrand] = useState(product?.brand ?? "");
+  const [originalPrice, setOriginalPrice] = useState(
+    product?.original_price != null ? String(product.original_price) : "",
+  );
+  const [rating, setRating] = useState(String(product?.rating ?? 0));
+  const [reviewCount, setReviewCount] = useState(
+    String(product?.review_count ?? 0),
+  );
+  const [soldCount, setSoldCount] = useState(
+    String(product?.sold_count ?? 0),
+  );
+  const [isFeatured, setIsFeatured] = useState(product?.is_featured ?? false);
+  const [isTrending, setIsTrending] = useState(product?.is_trending ?? false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     product?.categories.map((category) => category.id) ?? [],
   );
@@ -98,6 +111,45 @@ export function ProductFormSheet({
       return;
     }
 
+    const numericOriginalPrice = originalPrice.trim()
+      ? Number(originalPrice)
+      : null;
+
+    if (
+      numericOriginalPrice !== null &&
+      (!Number.isFinite(numericOriginalPrice) || numericOriginalPrice <= 0)
+    ) {
+      setError("Original price must be greater than zero.");
+      return;
+    }
+
+    if (
+      numericOriginalPrice !== null &&
+      numericOriginalPrice <= numericPrice
+    ) {
+      setError("Original price must be higher than the selling price.");
+      return;
+    }
+
+    const numericRating = Number(rating);
+    const numericReviewCount = Number(reviewCount);
+    const numericSoldCount = Number(soldCount);
+
+    if (!Number.isFinite(numericRating) || numericRating < 0 || numericRating > 5) {
+      setError("Rating must be between 0 and 5.");
+      return;
+    }
+
+    if (!Number.isInteger(numericReviewCount) || numericReviewCount < 0) {
+      setError("Review count must be a whole number of zero or more.");
+      return;
+    }
+
+    if (!Number.isInteger(numericSoldCount) || numericSoldCount < 0) {
+      setError("Sold count must be a whole number of zero or more.");
+      return;
+    }
+
     if (!isEditing && !imageFile) {
       setError(
         "An image is required when creating a product. The current API expects an uploaded image.",
@@ -112,8 +164,15 @@ export function ProductFormSheet({
         await updateProduct(product.id, {
           title: title.trim(),
           description: description.trim(),
+          brand: brand.trim(),
           price: numericPrice,
+          originalPrice: numericOriginalPrice,
           stockQuantity: numericStock,
+          rating: numericRating,
+          reviewCount: numericReviewCount,
+          soldCount: numericSoldCount,
+          isFeatured,
+          isTrending,
           categoryIds: selectedCategories,
           image: imageFile,
         });
@@ -122,8 +181,15 @@ export function ProductFormSheet({
         await createProduct({
           title: title.trim(),
           description: description.trim(),
+          brand: brand.trim(),
           price: numericPrice,
+          originalPrice: numericOriginalPrice,
           stockQuantity: numericStock,
+          rating: numericRating,
+          reviewCount: numericReviewCount,
+          soldCount: numericSoldCount,
+          isFeatured,
+          isTrending,
           categoryIds: selectedCategories,
           image: imageFile,
         });
@@ -238,6 +304,131 @@ export function ProductFormSheet({
               </div>
             </div>
 
+            <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
+              <div>
+                <p className="font-heading text-sm font-bold text-foreground">
+                  Storefront merchandising
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                  Optional fields used by the home page cards, deals and
+                  best-seller sections.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="product-brand"
+                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    Brand
+                  </Label>
+                  <Input
+                    id="product-brand"
+                    value={brand}
+                    onChange={(event) => setBrand(event.target.value)}
+                    placeholder="e.g. Marketly Select"
+                    className="h-11"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="product-original-price"
+                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    Original price
+                  </Label>
+                  <Input
+                    id="product-original-price"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={originalPrice}
+                    onChange={(event) => setOriginalPrice(event.target.value)}
+                    placeholder="Leave empty for no discount"
+                    className="h-11"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="product-rating"
+                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    Rating (0–5)
+                  </Label>
+                  <Input
+                    id="product-rating"
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={rating}
+                    onChange={(event) => setRating(event.target.value)}
+                    className="h-11"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="product-review-count"
+                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    Review count
+                  </Label>
+                  <Input
+                    id="product-review-count"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={reviewCount}
+                    onChange={(event) => setReviewCount(event.target.value)}
+                    className="h-11"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="product-sold-count"
+                    className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    Sold count
+                  </Label>
+                  <Input
+                    id="product-sold-count"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={soldCount}
+                    onChange={(event) => setSoldCount(event.target.value)}
+                    className="h-11"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-5">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                  <Checkbox
+                    checked={isFeatured}
+                    onCheckedChange={(checked) =>
+                      setIsFeatured(checked === true)
+                    }
+                  />
+                  Featured on home
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                  <Checkbox
+                    checked={isTrending}
+                    onCheckedChange={(checked) =>
+                      setIsTrending(checked === true)
+                    }
+                  />
+                  Trending
+                </label>
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Product image{" "}
@@ -252,6 +443,7 @@ export function ProductFormSheet({
                       src={preview}
                       alt="Product preview"
                       className="size-full object-cover"
+                      onError={() => setPreview(null)}
                     />
                   ) : (
                     <ImageIcon className="size-6 text-muted-foreground" />

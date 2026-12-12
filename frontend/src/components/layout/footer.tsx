@@ -41,7 +41,10 @@ const socialLinks = [
 export function Footer() {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="border-b border-border bg-muted/60">
+      <div
+        id="newsletter"
+        className="scroll-mt-44 border-b border-border bg-muted/60"
+      >
         <div className="container flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
           <div>
             <h3 className="font-heading text-xl font-bold text-foreground">

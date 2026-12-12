@@ -7,9 +7,11 @@ from app.api.routers.order import order_router
 from app.api.routers.payment import payment_router
 from app.api.routers.admin import admin_router
 from app.api.routers.content import content_router
+from app.api.routers.home import home_router
 
 master_router = APIRouter(prefix="/api")
 
+master_router.include_router(home_router, prefix="/home", tags=["Home"])
 master_router.include_router(user_router, prefix="/account", tags=["Account"])
 master_router.include_router(
     product_router, prefix="/products", tags=["Categories", "Products"]
