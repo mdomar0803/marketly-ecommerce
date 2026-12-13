@@ -5,8 +5,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   Loader2,
+  Minus,
+  Plus,
   ShoppingBag,
   ShoppingCart,
+  Trash2,
   X,
 } from "lucide-react";
 
@@ -22,6 +25,103 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 import { formatCurrency } from "@/lib/format";
+import type { CartItem } from "@/lib/types/cart";
+
+type PendingAction = "increase" | "decrease" | "remove" | null;
+
+function CartSheetLine({ item }: { item: CartItem }) {
+  const { increaseItem, decreaseItem, removeItem } = useCart();
+  const [pending, setPending] = useState<PendingAction>(null);
+
+  const run = async (action: PendingAction, task: () => Promise<void>) => {
+    if (pending) return;
+    setPending(action);
+    try {
+      await task();
+    } finally {
+      setPending(null);
+    }
+  };
+
+  return (
+    <li className="flex items-start gap-3 px-6 py-3.5">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-heading text-sm font-bold text-primary ring-1 ring-primary/15">
+        {item.product_title.charAt(0).toUpperCase()}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <p className="truncate text-sm font-semibold text-foreground">
+            {item.product_title}
+          </p>
+          <p className="shrink-0 font-heading text-sm font-bold text-foreground">
+            {formatCurrency(item.total)}
+          </p>
+        </div>
+        <p className="mt-0.5 text-[11px] text-muted-foreground">
+          {formatCurrency(item.price)} each
+        </p>
+
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="flex items-center rounded-lg border border-border bg-background">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 rounded-r-none"
+              onClick={() =>
+                void run("decrease", () => decreaseItem(item.product_id))
+              }
+              disabled={pending !== null || item.quantity <= 1}
+              aria-label={`Decrease quantity of ${item.product_title}`}
+            >
+              {pending === "decrease" ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <Minus className="size-3" />
+              )}
+            </Button>
+            <span className="w-7 text-center text-xs font-semibold text-foreground">
+              {item.quantity}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 rounded-l-none"
+              onClick={() =>
+                void run("increase", () => increaseItem(item.product_id))
+              }
+              disabled={pending !== null}
+              aria-label={`Increase quantity of ${item.product_title}`}
+            >
+              {pending === "increase" ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <Plus className="size-3" />
+              )}
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void run("remove", () => removeItem(item.id))}
+            disabled={pending !== null}
+            aria-label={`Remove ${item.product_title} from cart`}
+            className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
+          >
+            {pending === "remove" ? (
+              <Loader2 className="size-3 animate-spin" />
+            ) : (
+              <Trash2 className="size-3" />
+            )}
+            Remove
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
 
 export default function CartSheet() {
   const { user, isLoading: authLoading } = useAuth();
@@ -138,25 +238,7 @@ export default function CartSheet() {
           <>
             <ul className="flex-1 divide-y divide-border overflow-y-auto">
               {cart.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center gap-3 px-6 py-3.5"
-                >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-heading text-sm font-bold text-primary ring-1 ring-primary/15">
-                    {item.product_title.charAt(0).toUpperCase()}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {item.product_title}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      {formatCurrency(item.price)} × {item.quantity}
-                    </p>
-                  </div>
-                  <p className="shrink-0 font-heading text-sm font-bold text-foreground">
-                    {formatCurrency(item.total)}
-                  </p>
-                </li>
+                <CartSheetLine key={item.id} item={item} />
               ))}
             </ul>
 

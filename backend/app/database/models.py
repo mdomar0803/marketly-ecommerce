@@ -147,6 +147,11 @@ class CartItem(SQLModel, table=True):
     )
     quantity: int = Field(default=1)
     price: float = Field(nullable=False)
+    # Cart lines are listed in the order they were added, so this timestamp is
+    # the sort key for `GET /api/carts` — never mutate it on quantity changes.
+    created_at: datetime = Field(
+        default_factory=get_now, sa_type=DateTime(timezone=True)
+    )
 
     # Relationship
     user: "User" = Relationship(back_populates="cart_items")

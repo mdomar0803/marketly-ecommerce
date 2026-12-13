@@ -9,9 +9,13 @@ from sqlalchemy.orm import selectinload
 
 class CartService:
     async def list_user_cart(self, session: AsyncSession, user_id: str) -> CartSummary:
+        # Order by insertion time (with the id as a deterministic tie-breaker)
+        # so a quantity update never reshuffles the cart. Postgres has no
+        # implicit row order, and an UPDATE can move a row physically.
         statement = await session.execute(
             select(CartItem)
             .where(CartItem.user_id == user_id)
+            .order_by(CartItem.created_at, CartItem.id)
             .options(selectinload(CartItem.product))
         )
 
