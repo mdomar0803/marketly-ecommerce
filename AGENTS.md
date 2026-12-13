@@ -159,7 +159,7 @@ result = await session.execute(statement)
 **Two distinct data-fetching paths — pick deliberately.**
 
 1. **RTK Query** (`redux/services/*Api.ts`) for product/category reads. Endpoints are defined in the API slice, hooks are exported from the bottom of the file, and components call `useGetProductsQuery(...)`. Do not call `authApi` for these. Both slices currently use a plain `fetchBaseQuery`, even though `redux/api/baseQuery.ts` exports `baseQueryWithReauth` — wire that in if an endpoint needs session handling.
-2. **Axios** (`lib/axios.ts`) for auth and anything session-bearing. It sets `withCredentials: true`, sends form-urlencoded by default, and installs a response interceptor that, on a `401`, posts to `/api/account/refresh` and replays the original request once (`_retry` flag). Reuse this instance rather than creating new axios clients. Session-bearing wrappers live in `lib/account-api.ts`, `lib/cart-api.ts`, and `lib/admin-api.ts`.
+2. **Axios** (`lib/axios.ts`) for auth and anything session-bearing. It uses a relative base URL so requests hit the storefront origin and are proxied to the API by the `/api/*` rewrite in `next.config.ts` — that keeps the HTTP-only auth cookies first-party (browsers drop them when the API is on another site). It sets `withCredentials: true`, sends form-urlencoded by default, and installs a response interceptor that, on a `401`, posts to `/api/account/refresh` and replays the original request once (`_retry` flag). Reuse this instance rather than creating new axios clients. Session-bearing wrappers live in `lib/account-api.ts`, `lib/cart-api.ts`, and `lib/admin-api.ts`.
 
 **Auth context.** `useAuth()` exposes `{ user, setUser, isLoading, login, logout, fetchUser }`; `/api/account/me` is fetched on mount. The login form posts directly through `authApi` (form-urlencoded) and then calls `fetchUser()`; the context's `login()` helper posts JSON and is not used by the form, so do not reuse it against the form endpoint.
 
@@ -171,7 +171,7 @@ result = await session.execute(statement)
 
 **Theme context.** `useTheme()` exposes `{ theme, resolvedTheme, setTheme, toggleTheme }` with `light | dark | system`, persisted under the `marketly-theme` localStorage key; it toggles the `dark` class on `<html>`. The `ThemeToggle` component lives in `components/layout/theme-toggle.tsx`.
 
-**Base URL.** `process.env.NEXT_PUBLIC_API_BASE_URL` from `frontend/.env`.
+**Base URL.** `process.env.NEXT_PUBLIC_API_BASE_URL` from `frontend/.env`, used by RTK Query, server components, images and the `/api/*` proxy rewrite. Browser auth/cart calls are relative and go through that rewrite.
 
 **Component structure.** Feature components live in `src/components/<feature>/`. Shared UI primitives live in `src/components/ui/` — these are shadcn/ui files (base-nova style, mixing `@base-ui/react` and `@radix-ui/react-*`), treat them as vendor code and prefer composing them over modifying them.
 

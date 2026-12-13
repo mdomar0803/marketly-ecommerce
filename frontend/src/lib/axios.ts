@@ -4,8 +4,10 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
+// Requests go to this app's own origin and are proxied to the API by the
+// `rewrites` entry in next.config.ts. That keeps the HTTP-only auth cookies
+// first-party, so browsers do not block them as cross-site cookies.
 const authApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000",
   withCredentials: true,
   headers: {
     "Content-Type": "application/x-www-form-urlencoded",

@@ -57,7 +57,7 @@ The storefront runs at http://localhost:3000.
 
 | Key | Purpose |
 |---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | Backend base URL (defaults to `http://localhost:8000`) |
+| `NEXT_PUBLIC_API_BASE_URL` | Backend base URL (defaults to `http://localhost:8000`). Browser auth/cart calls use `/api/*` on the storefront origin and are proxied here by a Next.js rewrite, so auth cookies stay first-party even when the API is on another domain |
 | `NEXT_PUBLIC_SITE_URL` | Public storefront origin (canonical URLs, sitemap, robots) |
 
 ## Common scripts
