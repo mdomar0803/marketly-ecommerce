@@ -43,7 +43,11 @@ class AppSettings(BaseSettings):
 
     # Comma-separated list of browser origins allowed by CORS. Credentialed
     # requests (cookies) require explicit origins — never a wildcard.
-    CORS_ORIGINS: str = "http://localhost:3000"
+    # Local development plus the deployed Vercel storefront.
+    CORS_ORIGINS: str = (
+        "http://localhost:3000,"
+        "https://marketly-ecommarce.vercel.app"
+    )
 
     # Simple per-client rate limiting. Disable it or raise the cap for load
     # testing; lower it behind a reverse proxy that already throttles.
@@ -54,11 +58,15 @@ class AppSettings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [
-            origin.strip()
-            for origin in self.CORS_ORIGINS.split(",")
-            if origin.strip()
-        ]
+        # Browsers send the `Origin` header without a trailing slash, so strip
+        # any trailing "/" from configured values (e.g. a URL pasted straight
+        # from the address bar) or the origin will never match.
+        origins: list[str] = []
+        for origin in self.CORS_ORIGINS.split(","):
+            normalized = origin.strip().rstrip("/")
+            if normalized and normalized not in origins:
+                origins.append(normalized)
+        return origins
 
 
 db_settings = DatabaseSettings()
