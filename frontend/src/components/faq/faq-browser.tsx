@@ -83,7 +83,7 @@ export function FaqBrowser() {
               className={cn(
                 "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                 activeCategory === null
-                  ? "bg-primary/10 font-semibold text-primary"
+                  ? "bg-primary font-semibold text-primary-foreground shadow-sm shadow-primary/25"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
@@ -105,7 +105,7 @@ export function FaqBrowser() {
                 className={cn(
                   "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors",
                   activeCategory === category.slug
-                    ? "bg-primary/10 font-semibold text-primary"
+                    ? "bg-primary font-semibold text-primary-foreground shadow-sm shadow-primary/25"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -154,7 +154,7 @@ export function FaqBrowser() {
         </p>
 
         {filtered.length === 0 ? (
-          <div className="mt-6 flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center">
+          <div className="mt-6 flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card px-6 py-12 text-center shadow-soft">
             <div className="flex size-16 items-center justify-center rounded-full bg-accent text-primary">
               <SearchX aria-hidden="true" className="size-8 stroke-[1.5]" />
             </div>
@@ -205,7 +205,7 @@ export function FaqBrowser() {
                     multiple
                     value={openItems}
                     onValueChange={(value) => setOpenItems(value as string[])}
-                    className="overflow-hidden rounded-2xl border border-border bg-card py-1"
+                    className="overflow-hidden rounded-2xl border border-border bg-card py-1 shadow-soft"
                   >
                     {category.items.map((item) => (
                       <AccordionItem key={item.id} value={item.id}>

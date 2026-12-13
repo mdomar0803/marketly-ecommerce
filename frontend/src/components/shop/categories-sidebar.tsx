@@ -5,6 +5,7 @@ import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { Category } from "@/lib/types/category";
 import { useDispatch, useSelector } from "react-redux";
+import { usePathname, useRouter } from "next/navigation";
 import { setFilters } from "@/redux/features/productFilterSlice";
 import { AlertCircle } from "lucide-react";
 import { RootState } from "@/redux/store";
@@ -21,6 +22,8 @@ export function CategoriesSidebar({
   errorMessage,
 }: CategoriesSidebarProp) {
   const dispatch = useDispatch();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const currentCategories = useSelector(
     (state: RootState) => state.productFilter?.categories ?? [],
@@ -32,6 +35,12 @@ export function CategoriesSidebar({
       : currentCategories.filter((cat) => cat !== slug);
 
     dispatch(setFilters({ categories: updatedCategories }));
+
+    // Changing a filter resets the result set, so return to the first page
+    // while keeping the URL in step with the displayed results.
+    if (pathname !== "/shop/1") {
+      router.push("/shop/1");
+    }
   };
 
   return (

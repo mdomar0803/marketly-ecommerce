@@ -1,42 +1,60 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/*
+ * The theme is toggled by a `.dark` class on <html> (see
+ * context/theme-context.tsx) rather than the OS `prefers-color-scheme`. Tailwind
+ * v4 defaults its `dark:` variant to the media query, which makes `dark:`
+ * utilities fall out of sync with the CSS variables. Register the class-based
+ * variant explicitly so both stay in step.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --radius: 0.5rem;
-  
-  --background: #ffffff;
-  --foreground: #253d4e;
+  --radius: 0.625rem;
+
+  /* Light theme — "Fresh Market": airy warm-green canvas, crisp white surfaces. */
+  --background: #f4f8f3;
+  --foreground: #16241f;
 
   --card: #ffffff;
-  --card-foreground: #253d4e;
+  --card-foreground: #16241f;
 
   --popover: #ffffff;
-  --popover-foreground: #253d4e;
+  --popover-foreground: #16241f;
 
-  --primary: #1c8254;
+  --primary: #16a34a;
   --primary-foreground: #ffffff;
 
-  --secondary: #253d4e;
-  --secondary-foreground: #ffffff;
+  --secondary: #12352b;
+  --secondary-foreground: #eaf6ef;
 
-  --muted: #f2f3f2;
-  --muted-foreground: #7e7e7e;
+  --muted: #edf3ec;
+  --muted-foreground: #5c6f68;
 
-  --accent: #fdf2e9;
-  --accent-foreground: #253d4e;
+  --accent: #e4f6ea;
+  --accent-foreground: #0e6b3f;
 
-  --destructive: #e02d24;
+  --destructive: #e5484d;
   --destructive-foreground: #ffffff;
 
-  --border: #ececec;
-  --input: #ececec;
-  --ring: #1c8254;
+  --border: #dfe8de;
+  --input: #dfe8de;
+  --ring: #16a34a;
 
-  --sale: #fd1c25;
-  --new: #4a90e2;
+  --sale: #ff4d4f;
+  --new: #2f80ed;
 
-  --success: #3bb77e;
-  --warning: #ffa900;
+  --success: #16a34a;
+  --warning: #f5a524;
+
+  /* Elevation tokens (mapped to shadow-* utilities below). */
+  --elev-soft: 0 1px 2px 0 rgb(18 53 43 / 0.04),
+    0 10px 26px -18px rgb(18 53 43 / 0.22);
+  --elev-card: 0 2px 6px 0 rgb(18 53 43 / 0.05),
+    0 22px 46px -26px rgb(18 53 43 / 0.3);
+  --elev-glow: 0 12px 30px -12px rgb(22 163 74 / 0.45);
+  --elev-glow-lg: 0 20px 44px -16px rgb(22 163 74 / 0.5);
 }
 
 .dark {
@@ -72,6 +90,12 @@
   --new: #7cb3ff;
   --success: #43c98d;
   --warning: #ffc247;
+
+  --elev-soft: 0 1px 2px 0 rgb(0 0 0 / 0.45);
+  --elev-card: 0 2px 6px 0 rgb(0 0 0 / 0.5),
+    0 22px 46px -26px rgb(0 0 0 / 0.65);
+  --elev-glow: 0 12px 30px -12px rgb(59 183 126 / 0.45);
+  --elev-glow-lg: 0 20px 44px -16px rgb(59 183 126 / 0.5);
 }
 
 @theme inline {
@@ -103,10 +127,18 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
 
+  --shadow-soft: var(--elev-soft);
+  --shadow-card: var(--elev-card);
+  --shadow-glow: var(--elev-glow);
+  --shadow-glow-lg: var(--elev-glow-lg);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 22px);
 
   --font-sans: var(--font-lato);
   --font-heading: var(--font-quicksand);
@@ -118,6 +150,20 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    /* Soft brand glow so the light canvas never reads as flat white. */
+    background-image: radial-gradient(
+      1100px 560px at 100% -6%,
+      color-mix(in oklab, var(--primary) 12%, transparent),
+      transparent 62%
+    );
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image: radial-gradient(
+      900px 520px at 100% -10%,
+      color-mix(in oklab, var(--primary) 9%, transparent),
+      transparent 60%
+    );
   }
   h1,
   h2,
@@ -126,6 +172,17 @@
   h5,
   h6 {
     @apply font-heading font-bold text-foreground;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  /* Small uppercase label used above section titles and page headers. */
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-primary;
   }
 }
 

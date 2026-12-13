@@ -21,7 +21,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const isOutOfStock = (product.stock_quantity ?? 0) <= 0;
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg dark:hover:shadow-primary/5">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
       <div className="relative aspect-square overflow-hidden bg-muted/60 dark:bg-muted/40">
         <Link
           href={`/products/${product.slug}`}
@@ -37,7 +37,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         {discount !== null && (
-          <span className="absolute left-3 top-3 rounded-md bg-primary px-2 py-1 font-heading text-[11px] font-bold text-primary-foreground shadow-sm">
+          <span className="absolute left-3 top-3 rounded-md bg-gradient-to-r from-sale to-sale/85 px-2 py-1 font-heading text-[11px] font-bold text-white shadow-sm shadow-sale/30">
             -{discount}%
           </span>
         )}

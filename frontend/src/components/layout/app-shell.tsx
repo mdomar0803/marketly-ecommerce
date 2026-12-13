@@ -28,7 +28,13 @@ export function AppShell({
   return (
     <>
       {header}
-      <main id="main-content" className="flex-1">
+      {/*
+        `isolate` gives the page content its own stacking context so a child's
+        `z-index` (e.g. the price-range slider thumbs at `z-40`) can never paint
+        above the sticky header (`z-30`). Portalled overlays (dialogs, menus,
+        sheets) render into `body`, so they are unaffected.
+      */}
+      <main id="main-content" className="isolate flex-1">
         {children}
       </main>
       {footer}

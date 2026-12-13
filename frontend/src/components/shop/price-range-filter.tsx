@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useDispatch } from "react-redux";
@@ -19,6 +20,8 @@ export function PriceRangeFilter({
   step = 10,
 }: PriceRangeFilterProps) {
   const dispatch = useDispatch();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const [minVal, setMinVal] = useState(minPrice);
   const [maxVal, setMaxVal] = useState(maxPrice);
@@ -38,6 +41,11 @@ export function PriceRangeFilter({
 
   const handleApplyFilter = () => {
     dispatch(setFilters({ minPrice: minVal, maxPrice: maxVal }));
+
+    // A new price range changes the result set, so go back to page 1.
+    if (pathname !== "/shop/1") {
+      router.push("/shop/1");
+    }
   };
 
   return (
@@ -66,7 +74,7 @@ export function PriceRangeFilter({
           step={step}
           value={minVal}
           onChange={handleMinChange}
-          className="pointer-events-none absolute top-1/2 -translate-y-1/2 z-30 h-2 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-background [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:shadow-md cursor-pointer"
+          className="pointer-events-none absolute top-1/2 -translate-y-1/2 z-30 h-2 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-card [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:shadow-md cursor-pointer"
         />
 
         <input
@@ -76,7 +84,7 @@ export function PriceRangeFilter({
           step={step}
           value={maxVal}
           onChange={handleMaxChange}
-          className="pointer-events-none absolute top-1/2 -translate-y-1/2 z-40 h-2 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-background [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:shadow-md cursor-pointer"
+          className="pointer-events-none absolute top-1/2 -translate-y-1/2 z-40 h-2 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-card [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:shadow-md cursor-pointer"
         />
       </div>
 

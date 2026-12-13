@@ -33,6 +33,7 @@ import { orderNumber, orderStatusMeta } from "@/lib/order-status";
 import { useAccountAddresses } from "@/lib/use-account-data";
 import type { AccountOrder } from "@/lib/types/account";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion/reveal";
 
 function PageLoading({ label }: { label: string }) {
   return (
@@ -103,7 +104,7 @@ function CheckoutConfirmation({ order }: { order: AccountOrder }) {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
             <div>
               <h2 className="font-heading text-base font-bold text-foreground">
@@ -282,7 +283,7 @@ export function CheckoutView() {
         <span className="text-foreground">Checkout</span>
       </nav>
 
-      <div className="mt-4">
+      <Reveal className="mt-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
           Secure checkout
         </p>
@@ -292,7 +293,7 @@ export function CheckoutView() {
         <p className="mt-1 text-sm text-muted-foreground">
           Choose a delivery address and review your order before paying.
         </p>
-      </div>
+      </Reveal>
 
       {serverError && (
         <AccountAlert tone="error" className="mt-5">
@@ -300,10 +301,13 @@ export function CheckoutView() {
         </AccountAlert>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <Reveal
+        delay={0.08}
+        className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start"
+      >
         <div className="space-y-6">
           {/* Delivery address */}
-          <section className="overflow-hidden rounded-xl border border-border bg-card">
+          <section className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -389,7 +393,7 @@ export function CheckoutView() {
           </section>
 
           {/* Items */}
-          <section className="overflow-hidden rounded-xl border border-border bg-card">
+          <section className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -430,7 +434,7 @@ export function CheckoutView() {
           </section>
 
           {/* Payment */}
-          <section className="overflow-hidden rounded-xl border border-border bg-card">
+          <section className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
             <div className="flex items-center gap-2 border-b border-border px-5 py-4">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <CreditCard className="size-4" />
@@ -499,7 +503,7 @@ export function CheckoutView() {
 
         {/* Summary */}
         <aside className="space-y-4 lg:sticky lg:top-36">
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
             <div className="border-b border-border px-5 py-4">
               <h2 className="font-heading text-base font-bold text-foreground">
                 Order total
@@ -604,7 +608,7 @@ export function CheckoutView() {
             </div>
           </div>
         </aside>
-      </div>
+      </Reveal>
     </div>
   );
 }

@@ -6,7 +6,7 @@ const baseUrl = (
 
 const staticRoutes = [
   { path: "", priority: 1 },
-  { path: "/shop", priority: 0.9 },
+  { path: "/shop/1", priority: 0.9 },
   { path: "/about-us", priority: 0.6 },
   { path: "/contact-us", priority: 0.6 },
   { path: "/faq", priority: 0.5 },

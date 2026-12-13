@@ -358,7 +358,7 @@ export function ShippingAddressCard({
   return (
     <div
       className={cn(
-        "flex h-full flex-col rounded-xl border border-border bg-card p-5",
+        "flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-soft",
         isDefault && "border-primary/30 ring-1 ring-primary/10",
         className,
       )}

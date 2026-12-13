@@ -95,6 +95,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    // The shop is paginated under `/shop/[page]` so a reload preserves the page
+    // the visitor was on. Canonicalise the un-versioned `/shop` entry point to
+    // page 1; query strings (e.g. `?category=fresh`) are passed through.
+    return [
+      {
+        source: "/shop",
+        destination: "/shop/1",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns,

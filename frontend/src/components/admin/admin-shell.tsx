@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { initials } from "@/lib/format";
+import { Reveal } from "@/components/motion/reveal";
 
 const navItems = [
   {
@@ -366,7 +367,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           id="main-content"
           className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
-          <div className="mx-auto w-full max-w-[1400px]">{children}</div>
+          <Reveal className="mx-auto w-full max-w-[1400px]">{children}</Reveal>
         </main>
 
         <footer className="border-t border-border px-4 py-4 sm:px-6 lg:px-8">

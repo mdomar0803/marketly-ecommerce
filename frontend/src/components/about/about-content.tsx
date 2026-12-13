@@ -17,6 +17,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Reveal } from "@/components/motion/reveal";
 
 const stats = [
   { value: "25k+", label: "Orders delivered" },
@@ -85,6 +86,7 @@ export function AboutContent() {
     <div className="flex flex-col gap-16 py-6 lg:gap-20 lg:py-10">
       {/* Hero */}
       <section className="container">
+        <Reveal>
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="flex flex-col items-start gap-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-primary">
@@ -153,11 +155,13 @@ export function AboutContent() {
             </div>
           </div>
         </div>
+        </Reveal>
       </section>
 
       {/* Stats */}
       <section className="container">
-        <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-4">
+        <Reveal>
+        <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8 lg:grid-cols-4">
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col gap-1 text-center">
               <span className="font-heading text-3xl font-bold text-primary sm:text-4xl">
@@ -169,10 +173,12 @@ export function AboutContent() {
             </div>
           ))}
         </div>
+        </Reveal>
       </section>
 
       {/* Mission */}
       <section className="container">
+        <Reveal>
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="order-2 grid grid-cols-2 gap-4 lg:order-1">
             <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-border/70 bg-muted">
@@ -223,10 +229,12 @@ export function AboutContent() {
             </ul>
           </div>
         </div>
+        </Reveal>
       </section>
 
       {/* Values */}
       <section className="container">
+        <Reveal>
         <div className="mb-8 max-w-2xl">
           <span className="font-heading text-xs font-bold uppercase tracking-widest text-primary">
             What guides us
@@ -244,7 +252,7 @@ export function AboutContent() {
           {values.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
+              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6 shadow-soft transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card"
             >
               <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Icon className="size-5" />
@@ -258,10 +266,12 @@ export function AboutContent() {
             </div>
           ))}
         </div>
+        </Reveal>
       </section>
 
       {/* Timeline */}
       <section className="container">
+        <Reveal>
         <div className="rounded-2xl border border-border bg-muted/40 p-6 sm:p-10">
           <div className="mb-8 max-w-2xl">
             <span className="font-heading text-xs font-bold uppercase tracking-widest text-primary">
@@ -291,11 +301,13 @@ export function AboutContent() {
             ))}
           </div>
         </div>
+        </Reveal>
       </section>
 
       {/* CTA */}
       <section className="container">
-        <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/10 px-6 py-10 sm:px-10 sm:py-12">
+        <Reveal>
+        <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 via-accent to-primary/5 px-6 py-10 sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-primary/20 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
@@ -323,6 +335,7 @@ export function AboutContent() {
             </div>
           </div>
         </div>
+        </Reveal>
       </section>
     </div>
   );

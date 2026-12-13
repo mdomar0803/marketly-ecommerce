@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { ProductImage } from "@/components/product/product-image";
 import { Rating } from "@/components/product/rating";
+import { Reveal } from "@/components/motion/reveal";
 import { formatCurrency } from "@/lib/format";
 import { getMediaUrl } from "@/lib/media";
 import { getDiscountPercent } from "@/lib/product";
@@ -63,10 +64,14 @@ export function ProductHighlights({ data }: { data: HomePageData }) {
   return (
     <section aria-label="Product highlights">
       <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
-        {groups.map((group) => (
-          <div key={group.title}>
+        {groups.map((group, index) => (
+          <Reveal key={group.title} delay={index * 0.08}>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="font-heading text-lg font-bold text-foreground">
+              <h3 className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
+                <span
+                  aria-hidden
+                  className="h-4 w-1 rounded-full bg-primary"
+                />
                 {group.title}
               </h3>
               <Link
@@ -82,7 +87,7 @@ export function ProductHighlights({ data }: { data: HomePageData }) {
                 <CompactProduct key={product.id} product={product} />
               ))}
             </div>
-          </div>
+          </Reveal>
         ))}
       </div>
     </section>

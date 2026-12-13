@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { ProductImage } from "@/components/product/product-image";
 import { Rating } from "@/components/product/rating";
+import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { formatCurrency } from "@/lib/format";
 import { getMediaUrl } from "@/lib/media";
 import {
@@ -25,7 +26,7 @@ function BestSellCard({ product }: { product: Product }) {
   const categoryLabel = getCategoryLabel(product);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:border-primary/40 hover:shadow-md">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:border-primary/40 hover:shadow-md">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted/60 dark:bg-muted/40">
         <Link href={`/products/${product.slug}`} className="block h-full">
           <ProductImage
@@ -133,11 +134,15 @@ export function DailyBestSells({
 
   return (
     <section aria-labelledby="daily-best-sells-heading">
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <Reveal className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <h2
           id="daily-best-sells-heading"
-          className="font-heading text-xl font-bold text-foreground sm:text-2xl"
+          className="flex items-center gap-3 font-heading text-xl font-bold text-foreground sm:text-2xl"
         >
+          <span
+            aria-hidden
+            className="h-6 w-1.5 rounded-full bg-gradient-to-b from-primary to-primary/30"
+          />
           Daily Best Sells
         </h2>
 
@@ -149,7 +154,7 @@ export function DailyBestSells({
             className={cn(
               "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
               activeCategory === "all"
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
@@ -164,7 +169,7 @@ export function DailyBestSells({
               className={cn(
                 "shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
                 activeCategory === category.slug
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
@@ -172,10 +177,13 @@ export function DailyBestSells({
             </button>
           ))}
         </div>
-      </div>
+      </Reveal>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,4fr)]">
-        <div className="relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-xl bg-primary p-6 text-primary-foreground">
+        <Reveal
+          direction="right"
+          className="relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary/90 to-secondary p-6 text-primary-foreground shadow-card"
+        >
           <div className="relative z-10">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/70">
               Weekly picks
@@ -202,18 +210,20 @@ export function DailyBestSells({
             strokeWidth={1}
             className="absolute -bottom-8 -right-6 size-52 rotate-12 text-primary-foreground/15"
           />
-        </div>
+        </Reveal>
 
         {visibleProducts.length === 0 ? (
           <p className="flex items-center justify-center rounded-xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
             No best sellers in this category yet.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <StaggerGroup className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {visibleProducts.map((product) => (
-              <BestSellCard key={product.id} product={product} />
+              <StaggerItem key={product.id} className="h-full">
+                <BestSellCard product={product} />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         )}
       </div>
     </section>

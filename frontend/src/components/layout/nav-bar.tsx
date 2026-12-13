@@ -35,7 +35,7 @@ export function NavBar() {
   }, [showCategories]);
 
   return (
-    <div className="hidden border-y border-border bg-background lg:block">
+    <div className="hidden border-y border-border/70 bg-card/60 backdrop-blur lg:block">
       <div className="container relative flex items-center justify-between">
         <div className="flex items-center">
           <div className="relative" ref={menuRef}>
@@ -45,7 +45,7 @@ export function NavBar() {
               aria-expanded={showCategories}
               aria-haspopup="true"
               aria-controls="browse-categories-menu"
-              className="flex h-[50px] items-center gap-2.5 rounded-md bg-primary px-6 font-heading text-sm font-bold text-primary-foreground shadow-sm"
+              className="flex h-[50px] items-center gap-2.5 rounded-b-md bg-gradient-to-r from-primary to-primary/85 px-6 font-heading text-sm font-bold text-primary-foreground shadow-sm shadow-primary/30 transition-shadow hover:shadow-md hover:shadow-primary/40"
             >
               <Menu className="size-4" />
               Browse All Categories
@@ -102,7 +102,7 @@ export function NavBar() {
                 <Link
                   href={link.href}
                   className={cn(
-                    "flex h-[70px] items-center px-4 font-heading text-sm font-bold text-foreground transition-colors hover:text-primary",
+                    "relative flex h-[70px] items-center px-4 font-heading text-sm font-bold text-foreground transition-colors after:absolute after:bottom-4 after:left-4 after:right-4 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-300 after:content-[''] hover:text-primary hover:after:scale-x-100",
                   )}
                 >
                   {link.label}

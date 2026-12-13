@@ -40,10 +40,10 @@ const socialLinks = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className="border-t border-border/70 bg-card/50">
       <div
         id="newsletter"
-        className="scroll-mt-44 border-b border-border bg-muted/60"
+        className="scroll-mt-44 border-b border-border/70 bg-gradient-to-br from-accent via-background to-primary/10"
       >
         <div className="container flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
           <div>
@@ -164,7 +164,7 @@ export function Footer() {
               aria-label={label}
               target="_blank"
               rel="noreferrer"
-              className="flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-soft transition-all hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-md hover:shadow-primary/25"
             >
               <Icon className="size-4" />
             </a>

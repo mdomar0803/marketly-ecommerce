@@ -26,6 +26,7 @@ import { formatCurrency } from "@/lib/format";
 import { getDiscountPercent } from "@/lib/product";
 import { ProductImage } from "@/components/product/product-image";
 import { Rating } from "@/components/product/rating";
+import { Reveal } from "@/components/motion/reveal";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 
@@ -132,8 +133,8 @@ export default function ProductDetails({
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className="flex flex-col gap-4">
-          <div className="relative aspect-square w-full overflow-hidden rounded-xl border bg-muted/30 shadow-sm">
+        <Reveal direction="right" className="flex flex-col gap-4">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-muted/40 shadow-card">
             <ProductImage
               src={getMediaUrl(product.image_url)}
               alt={product.title || "Product Image"}
@@ -153,9 +154,13 @@ export default function ProductDetails({
               </div>
             )}
           </div>
-        </div>
+        </Reveal>
 
-        <div className="flex flex-col justify-between">
+        <Reveal
+          direction="left"
+          delay={0.08}
+          className="flex flex-col justify-between"
+        >
           <div className="space-y-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
@@ -348,7 +353,7 @@ export default function ProductDetails({
               </CardContent>
             </Card>
           </div>
-        </div>
+        </Reveal>
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { FaqBrowser } from "@/components/faq/faq-browser";
+import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 
 const popularQuestions = [
   {
@@ -64,7 +65,7 @@ const reachOut = [
 export function FaqContent() {
   return (
     <div className="container flex flex-col gap-12 py-10 lg:py-14">
-      <div className="max-w-2xl">
+      <Reveal className="max-w-2xl">
         <span className="font-heading text-xs font-bold uppercase tracking-widest text-primary">
           Help center
         </span>
@@ -86,18 +87,16 @@ export function FaqContent() {
             Same-day delivery in Dhaka
           </span>
         </div>
-      </div>
+      </Reveal>
 
       <div>
         <h2 className="font-heading text-xl font-bold text-foreground">
           Most asked questions
         </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGroup className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {popularQuestions.map(({ icon: Icon, title, teaser, href }) => (
-            <div
-              key={title}
-              className="flex flex-col gap-2 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
-            >
+            <StaggerItem key={title} className="h-full">
+              <div className="flex h-full flex-col gap-2 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
               <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Icon aria-hidden="true" className="size-4.5" />
               </span>
@@ -112,9 +111,10 @@ export function FaqContent() {
                 Read the answer
                 <ArrowRight aria-hidden="true" className="size-3.5" />
               </Link>
-            </div>
+              </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
 
       <section>
@@ -134,12 +134,10 @@ export function FaqContent() {
         <p className="mt-1 text-sm text-muted-foreground">
           A real person from our team picks up every message.
         </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StaggerGroup className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {reachOut.map(({ icon: Icon, label, value, href }) => (
-            <div
-              key={label}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
-            >
+            <StaggerItem key={label} className="h-full">
+              <div className="flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5">
               <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Icon aria-hidden="true" className="size-4.5" />
               </span>
@@ -160,9 +158,10 @@ export function FaqContent() {
                   <p className="text-sm text-muted-foreground">{value}</p>
                 )}
               </div>
-            </div>
+              </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </section>
 
       <section>

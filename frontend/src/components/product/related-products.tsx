@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { ProductImage } from "@/components/product/product-image";
+import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 import { formatCurrency } from "@/lib/format";
@@ -60,7 +61,7 @@ function RelatedProductCard({ item }: { item: Product }) {
   };
 
   return (
-    <Card className="group overflow-hidden rounded-xl border bg-card transition-all duration-300 hover:shadow-md flex flex-col justify-between">
+    <Card className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
       <div className="relative aspect-square w-full overflow-hidden bg-muted/20">
         <ProductImage
           src={getMediaUrl(item.image_url)}
@@ -166,7 +167,7 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
 
   return (
     <section className="container my-16 sm:my-24">
-      <div className="flex items-center justify-between mb-8">
+      <Reveal className="flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Related Products
@@ -178,13 +179,15 @@ export default function RelatedProducts({ products }: RelatedProductsProps) {
         <Button variant="outline" asChild className="hidden sm:flex">
           <Link href="/shop">View All</Link>
         </Button>
-      </div>
+      </Reveal>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
         {products.map((item) => (
-          <RelatedProductCard key={item.id} item={item} />
+          <StaggerItem key={item.id} className="h-full">
+            <RelatedProductCard item={item} />
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGroup>
     </section>
   );
 }

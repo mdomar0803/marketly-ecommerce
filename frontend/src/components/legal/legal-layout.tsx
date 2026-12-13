@@ -4,6 +4,7 @@ import { ArrowRight, Clock, Mail, MessageCircle, Phone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Reveal } from "@/components/motion/reveal";
 
 export interface LegalSection {
   id: string;
@@ -56,7 +57,7 @@ export function LegalLayout({
   return (
     <div className="container flex flex-col gap-12 py-10 lg:py-14">
       {/* Hero */}
-      <div className="max-w-3xl">
+      <Reveal className="max-w-3xl">
         <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-heading text-xs font-bold uppercase tracking-widest text-primary">
           <Icon aria-hidden="true" className="size-3.5" />
           {eyebrow}
@@ -80,7 +81,7 @@ export function LegalLayout({
             {readTime}
           </span>
         </div>
-      </div>
+      </Reveal>
 
       {/* Body + table of contents */}
       <div className="grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-14">
@@ -126,11 +127,8 @@ export function LegalLayout({
 
         <div className="flex flex-col gap-10">
           {sections.map((section, index) => (
-            <section
-              key={section.id}
-              id={section.id}
-              className="scroll-mt-24"
-            >
+            <Reveal key={section.id}>
+              <section id={section.id} className="scroll-mt-24">
               <div className="flex items-center gap-3">
                 <span className="font-heading text-xs font-bold uppercase tracking-widest text-primary">
                   {String(index + 1).padStart(2, "0")}
@@ -145,7 +143,8 @@ export function LegalLayout({
               <div className="mt-4 flex flex-col gap-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {section.body}
               </div>
-            </section>
+              </section>
+            </Reveal>
           ))}
 
           {/* Related policies */}
@@ -220,7 +219,7 @@ export function LegalLayout({
 
           {/* CTA */}
           <section>
-            <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/10 px-6 py-10 sm:px-10 sm:py-12">
+            <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 via-accent to-primary/5 px-6 py-10 sm:px-10 sm:py-12">
               <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-primary/20 blur-3xl" />
               <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
                 <div className="max-w-2xl">

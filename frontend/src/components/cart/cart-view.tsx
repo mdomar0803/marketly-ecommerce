@@ -27,6 +27,7 @@ import { formatCurrency } from "@/lib/format";
 import type { CartItem } from "@/lib/types/cart";
 import { useAccountAddresses } from "@/lib/use-account-data";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion/reveal";
 
 function QuantityStepper({
   quantity,
@@ -253,7 +254,7 @@ export function CartView() {
         <span className="text-foreground">Shopping cart</span>
       </nav>
 
-      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <Reveal className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
             Your bag
@@ -291,7 +292,7 @@ export function CartView() {
             </Link>
           </Button>
         </div>
-      </div>
+      </Reveal>
 
       {error && (
         <div
@@ -310,13 +311,14 @@ export function CartView() {
         </div>
       )}
 
-      <div
+      <Reveal
+        delay={0.08}
         className={cn(
           "mt-6 grid gap-6 lg:items-start",
           showSummary && "lg:grid-cols-[minmax(0,1fr)_360px]",
         )}
       >
-        <section className="overflow-hidden rounded-xl border border-border bg-card">
+        <section className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div className="flex items-center gap-2">
               <h2 className="font-heading text-base font-bold text-foreground">
@@ -387,7 +389,7 @@ export function CartView() {
 
         {showSummary && (
           <aside className="space-y-4 lg:sticky lg:top-36">
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
               <div className="border-b border-border px-5 py-4">
                 <h2 className="font-heading text-base font-bold text-foreground">
                   Order summary
@@ -493,7 +495,7 @@ export function CartView() {
             </div>
           </aside>
         )}
-      </div>
+      </Reveal>
     </div>
   );
 }

@@ -26,6 +26,7 @@ import { sendVerificationEmail } from "@/lib/account-api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion/reveal";
 
 const NAV_ITEMS = [
   {
@@ -288,11 +289,11 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
               isVerified={Boolean(user.is_verified)}
             />
 
-            <div className="rounded-xl border border-border bg-card p-2">
+            <div className="rounded-xl border border-border bg-card p-2 shadow-soft">
               <AccountNav pathname={pathname} />
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-3">
+            <div className="rounded-xl border border-border bg-card p-3 shadow-soft">
               <Link
                 href="/shop"
                 className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -348,7 +349,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="mt-4 lg:mt-0">{children}</div>
+          <Reveal className="mt-4 lg:mt-0">{children}</Reveal>
 
           <div className="mt-6 flex flex-col gap-2 sm:hidden">
             <Button variant="outline" asChild>

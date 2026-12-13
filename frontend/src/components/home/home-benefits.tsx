@@ -7,6 +7,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { StaggerGroup, StaggerItem } from "@/components/motion/reveal";
+
 const benefits: {
   title: string;
   description: string;
@@ -47,34 +49,32 @@ const benefits: {
 
 export function HomeBenefits() {
   return (
-    <section
-      aria-label="Why shop with Marketly"
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
-    >
-      {benefits.map((benefit) => {
-        const Icon = benefit.icon;
+    <section aria-label="Why shop with Marketly">
+      <StaggerGroup className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {benefits.map((benefit) => {
+          const Icon = benefit.icon;
 
-        return (
-          <div
-            key={benefit.title}
-            className="flex items-center gap-3 rounded-lg border border-border/70 bg-muted/30 px-4 py-4"
-          >
-            <span
-              className={`flex size-11 shrink-0 items-center justify-center rounded-full ${benefit.tone}`}
-            >
-              <Icon className="size-5" strokeWidth={1.75} />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate font-heading text-sm font-bold text-foreground">
-                {benefit.title}
-              </p>
-              <p className="truncate text-[11px] text-muted-foreground">
-                {benefit.description}
-              </p>
-            </div>
-          </div>
-        );
-      })}
+          return (
+            <StaggerItem key={benefit.title} className="h-full">
+              <div className="group flex h-full items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
+                <span
+                  className={`flex size-11 shrink-0 items-center justify-center rounded-full ring-1 ring-inset ring-black/5 transition-transform duration-300 group-hover:scale-110 dark:ring-white/10 ${benefit.tone}`}
+                >
+                  <Icon className="size-5" strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-heading text-sm font-bold text-foreground">
+                    {benefit.title}
+                  </p>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    {benefit.description}
+                  </p>
+                </div>
+              </div>
+            </StaggerItem>
+          );
+        })}
+      </StaggerGroup>
     </section>
   );
 }

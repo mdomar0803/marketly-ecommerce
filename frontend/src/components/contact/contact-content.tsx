@@ -13,6 +13,7 @@ import { RxInstagramLogo } from "react-icons/rx";
 
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/contact/contact-form";
+import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/reveal";
 
 const contactDetails = [
   {
@@ -55,7 +56,7 @@ const socialLinks = [
 export function ContactContent() {
   return (
     <div className="container flex flex-col gap-12 py-10 lg:py-14">
-      <div className="max-w-2xl">
+      <Reveal className="max-w-2xl">
         <span className="font-heading text-xs font-bold uppercase tracking-widest text-primary">
           Contact us
         </span>
@@ -66,16 +67,14 @@ export function ContactContent() {
           Questions about an order, a product, or a partnership? Send us a note
           and a real person from our team will get back to you.
         </p>
-      </div>
+      </Reveal>
 
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="flex flex-col gap-6">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <Reveal direction="right" className="flex flex-col gap-6">
+          <StaggerGroup className="grid gap-4 sm:grid-cols-2">
             {contactDetails.map(({ icon: Icon, label, value, href }) => (
-              <div
-                key={label}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5"
-              >
+              <StaggerItem key={label} className="h-full">
+                <div className="flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
                 <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <Icon className="size-4.5" />
                 </span>
@@ -94,9 +93,10 @@ export function ContactContent() {
                     <p className="text-sm text-muted-foreground">{value}</p>
                   )}
                 </div>
-              </div>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
 
           <div className="rounded-xl border border-border bg-muted/40 p-5">
             <h2 className="font-heading text-base font-bold text-foreground">
@@ -140,9 +140,13 @@ export function ContactContent() {
               </Link>
             </Button>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <Reveal
+          direction="left"
+          delay={0.08}
+          className="rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8"
+        >
           <h2 className="font-heading text-2xl font-bold text-foreground">
             Send us a message
           </h2>
@@ -150,7 +154,7 @@ export function ContactContent() {
             Fill in the form and we will take it from there.
           </p>
           <ContactForm />
-        </div>
+        </Reveal>
       </div>
     </div>
   );
