@@ -10,7 +10,8 @@ import uuid
 payment_router = APIRouter()
 
 
-@payment_router.get("/", response_model=list[PaymentOut])
+# Slashless canonical path — see the note in `cart.py`.
+@payment_router.get("", response_model=list[PaymentOut])
 async def get_all_payments_by_user(
     user: Annotated[User, Depends(get_current_user)],
     session: SessionDep,

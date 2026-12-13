@@ -64,7 +64,8 @@ async def update_category(
     return await product_service.update_category(session, category_id, data)
 
 
-@product_router.post("/", response_model=ProductOut)
+# Slashless canonical path — see the note in `cart.py`.
+@product_router.post("", response_model=ProductOut)
 async def product_create(
     _admin_user: Annotated[User, Depends(require_admin)],
     session: SessionDep,
@@ -100,7 +101,8 @@ async def product_create(
     return await product_service.create_product(session, data, image_url)
 
 
-@product_router.get("/", response_model=PaginatedProductOut)
+# Slashless canonical path — see the note in `cart.py`.
+@product_router.get("", response_model=PaginatedProductOut)
 async def list_products(
     session: SessionDep,
     categories: list[str] | None = Query(default=None),

@@ -3,7 +3,7 @@ import type { AdminEndpoint } from "@/lib/types/admin";
 export const adminEndpoints: AdminEndpoint[] = [
   {
     method: "POST",
-    path: "/api/products/",
+    path: "/api/products",
     label: "Create a product",
     group: "Products",
     adminOnly: true,

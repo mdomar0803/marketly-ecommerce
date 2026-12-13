@@ -95,7 +95,7 @@ export async function createProduct(
 
   formData.append("image_url", input.image);
 
-  const response = await authApi.post<Product>("/api/products/", formData);
+  const response = await authApi.post<Product>("/api/products", formData);
   return response.data;
 }
 

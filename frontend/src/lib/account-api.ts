@@ -22,7 +22,7 @@ const jsonConfig = {
 } as const;
 
 export async function getAccountOrders(): Promise<AccountOrder[]> {
-  const response = await authApi.get<AccountOrder[]>("/api/orders/");
+  const response = await authApi.get<AccountOrder[]>("/api/orders");
   return response.data;
 }
 
@@ -145,7 +145,7 @@ export async function reorderAccountOrder(
 /** The API returns 404 when a customer has no payments yet; treat that as empty. */
 export async function getPayments(): Promise<Payment[]> {
   try {
-    const response = await authApi.get<Payment[]>("/api/payments/");
+    const response = await authApi.get<Payment[]>("/api/payments");
     return response.data;
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 404) return [];

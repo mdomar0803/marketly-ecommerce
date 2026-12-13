@@ -11,7 +11,7 @@ const jsonConfig = {
 } as const;
 
 export async function getCart(): Promise<CartSummary> {
-  const response = await authApi.get<CartSummary>("/api/carts/");
+  const response = await authApi.get<CartSummary>("/api/carts");
   return response.data;
 }
 

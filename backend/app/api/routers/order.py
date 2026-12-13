@@ -29,7 +29,8 @@ async def reorder_order(
     return await order_service.reorder(session, user.id, order_id)
 
 
-@order_router.get("/", response_model=list[OrderOut])
+# Slashless canonical path — see the note in `cart.py`.
+@order_router.get("", response_model=list[OrderOut])
 async def get_user_order_list(
     user: Annotated[User, Depends(get_current_user)], session: SessionDep
 ):

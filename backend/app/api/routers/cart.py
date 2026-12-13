@@ -9,7 +9,12 @@ from app.services.cart import cart_service
 cart_router = APIRouter()
 
 
-@cart_router.get("/", response_model=CartSummary)
+# Collection routes use the slashless path as canonical. Next.js strips trailing
+# slashes before proxying `/api/*` to this service, and FastAPI's automatic
+# `/x` -> `/x/` redirect answers with an absolute URL on the API host. The
+# browser would follow that off the storefront origin and drop the HTTP-only
+# auth cookie, so the proxied request must match the route exactly.
+@cart_router.get("", response_model=CartSummary)
 async def list_user_cart_item(
     user: Annotated[User, Depends(get_current_user)], session: SessionDep
 ):

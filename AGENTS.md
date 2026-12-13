@@ -262,6 +262,7 @@ Commit messages are short, lowercase, imperative, and describe the change — e.
 Phases 01–08 of `docs/features.md` are implemented. The remaining known gaps are deliberate or blocked on external pieces:
 
 - **Razorpay returns `501`.** `payment_service.create_payment` implements `mock` only; the `razorpay` branch raises `501 Not Implemented`. The checkout UI offers mock only.
+- **No trailing slashes on collection routes.** The storefront proxies `/api/*` through Next.js so the auth cookies stay first-party, and Next strips trailing slashes before proxying. Collection routes are therefore declared as `""` (e.g. `GET /api/carts`, `/api/orders`, `/api/payments`, `/api/products`), never `"/"` — FastAPI's automatic `307` would redirect the browser to the API's own origin and drop the cookie.
 - **Email is console-only.** Verification and password-reset links, order-placed notices, and shipping-status notices are printed to the backend console (`app/services/user.py`, `app/services/notifications.py`) because no mail provider is configured. Links point at `FRONTEND_BASE_URL`.
 - **Address cardinality.** `User.shipping_address` is a scalar relationship, but the API supports multiple addresses; per-address queries always scope by `user_id`.
 - **Wishlist/save-for-later (F14)** is not built — no backend endpoint exists (backlog).
