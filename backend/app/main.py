@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import master_router
 from app.config import app_settings, security_settings
+from app.database.migrations import run_migrations
 from app.middleware import (
     RateLimitMiddleware,
     RequestLoggingMiddleware,
@@ -19,7 +21,15 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Marketly E-Commerce Backend")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # A hosted database is only migrated when this runs, so do it before the
+    # app serves its first request (see app/database/migrations.py).
+    await run_migrations()
+    yield
+
+
+app = FastAPI(title="Marketly E-Commerce Backend", lifespan=lifespan)
 
 # Surfaces the cookie policy and allow-list at boot — the two settings that
 # silently break sign-in when they do not match the deployed frontend origin.

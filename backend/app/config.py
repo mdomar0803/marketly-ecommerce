@@ -1,4 +1,5 @@
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -8,17 +9,41 @@ _base_config = SettingsConfigDict(
 
 
 class DatabaseSettings(BaseSettings):
-    DATABASE_USER: str
-    DATABASE_PASSWORD: str
-    DATABASE_HOST: str
-    DATABASE_PORT: int
-    DATABASE_NAME: str
+    # Individual connection fields. The defaults match `.env.example`, so a
+    # partially copied `.env` still validates instead of dying at import time.
+    DATABASE_USER: str = "postgres"
+    DATABASE_PASSWORD: str = "postgres"
+    DATABASE_HOST: str = "localhost"
+    DATABASE_PORT: int = 5432
+    DATABASE_NAME: str = "marketly"
+
+    # Optional one-line connection string (Render, Neon, Supabase, ...). When
+    # present it wins over the fields above, so a hosted database can be wired
+    # in by pasting exactly the URL the provider shows — no splitting it into
+    # host/port/user/password by hand.
+    DATABASE_URL: str | None = None
 
     model_config = _base_config
 
     @property
-    def DATABASE_URL(self):
-        return f"postgresql+asyncpg://{self.DATABASE_USER}:{self.DATABASE_PASSWORD}@{self.DATABASE_HOST}:{self.DATABASE_PORT}/{self.DATABASE_NAME}"
+    def sqlalchemy_url(self) -> str:
+        if not self.DATABASE_URL:
+            return (
+                f"postgresql+asyncpg://{self.DATABASE_USER}:{self.DATABASE_PASSWORD}"
+                f"@{self.DATABASE_HOST}:{self.DATABASE_PORT}/{self.DATABASE_NAME}"
+            )
+
+        parts = urlsplit(self.DATABASE_URL.strip())
+        if parts.scheme not in ("postgres", "postgresql", "postgresql+asyncpg"):
+            raise ValueError(
+                "DATABASE_URL must be a PostgreSQL connection string, "
+                f"got scheme '{parts.scheme}'"
+            )
+
+        # asyncpg needs the +asyncpg driver. Query options are dropped because
+        # they are libpq syntax (`?sslmode=require`) and asyncpg rejects unknown
+        # connect arguments; it negotiates TLS on its own (`ssl='prefer'`).
+        return f"postgresql+asyncpg://{parts.netloc}{parts.path}"
 
 
 class SecuritySettings(BaseSettings):
@@ -76,6 +101,13 @@ class AppSettings(BaseSettings):
     # testing; lower it behind a reverse proxy that already throttles.
     RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_PER_MINUTE: int = 300
+
+    # Deployed databases only change when the migrations run, and a deploy that
+    # ships a model change without applying it fails at query time with errors
+    # like "column cart_items.created_at does not exist". Upgrade to head on
+    # boot so production can never lag behind the models. Turn off if a
+    # release process runs `alembic upgrade head` itself.
+    RUN_MIGRATIONS_ON_STARTUP: bool = True
 
     model_config = _base_config
 

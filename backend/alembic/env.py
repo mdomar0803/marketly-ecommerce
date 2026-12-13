@@ -28,7 +28,7 @@ from app.config import db_settings
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option("sqlalchemy.url", db_settings.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", db_settings.sqlalchemy_url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
