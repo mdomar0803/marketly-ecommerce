@@ -21,11 +21,19 @@ authApi.interceptors.response.use(
       "/api/account/refresh",
     );
 
+    // Sign-in/registration failures are real answers from the API (wrong
+    // password, duplicate email) — refreshing would replace them with a
+    // "missing refresh token" error and hide the actual cause.
+    const isCredentialCall =
+      originalRequest?.url?.includes("/api/account/login") ||
+      originalRequest?.url?.includes("/api/account/register");
+
     if (
       error.response?.status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !isRefreshCall
+      !isRefreshCall &&
+      !isCredentialCall
     ) {
       originalRequest._retry = true;
 

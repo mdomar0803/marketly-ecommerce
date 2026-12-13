@@ -101,7 +101,7 @@ There are no test directories, test files, or test scripts anywhere in this tree
 
 ## Environment Variables
 
-Backend (`backend/.env`, read by `app/config.py`; see `backend/.env.example`): `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_TIME_MIN`, `JWT_REFRESH_TOKEN_TIME_DAY`, `EMAIL_VERIFICATION_TOKEN_TIME_HOUR`, `EMAIL_PASSWORD_RESET_TOKEN_HOUR`, `COOKIE_SECURE`, `FRONTEND_BASE_URL`, `CORS_ORIGINS`, `RATE_LIMIT_ENABLED`, `RATE_LIMIT_PER_MINUTE`.
+Backend (`backend/.env`, read by `app/config.py`; see `backend/.env.example`): `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_TIME_MIN`, `JWT_REFRESH_TOKEN_TIME_DAY`, `EMAIL_VERIFICATION_TOKEN_TIME_HOUR`, `EMAIL_PASSWORD_RESET_TOKEN_HOUR`, `COOKIE_SECURE`, `COOKIE_SAMESITE`, `FRONTEND_BASE_URL`, `CORS_ORIGINS`, `RATE_LIMIT_ENABLED`, `RATE_LIMIT_PER_MINUTE`.
 
 Frontend (`frontend/.env`; see `frontend/.env.example`): `NEXT_PUBLIC_API_BASE_URL` (defaults to `http://localhost:8000`) and `NEXT_PUBLIC_SITE_URL` (defaults to `http://localhost:3000`, used for canonical URLs, `sitemap.ts` and `robots.ts`).
 

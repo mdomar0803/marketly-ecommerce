@@ -37,6 +37,7 @@ working directory.
 | `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_TIME_MIN`, `JWT_REFRESH_TOKEN_TIME_DAY` | Auth tokens |
 | `EMAIL_VERIFICATION_TOKEN_TIME_HOUR`, `EMAIL_PASSWORD_RESET_TOKEN_HOUR` | Email token lifetimes |
 | `COOKIE_SECURE` | `true` under HTTPS; `false` for local HTTP |
+| `COOKIE_SAMESITE` | `auto` \| `lax` \| `strict` \| `none` — `auto` = `none` when secure, else `lax`. Use `none` when the frontend and API are on different domains |
 | `FRONTEND_BASE_URL` | Storefront origin used in emailed links |
 | `CORS_ORIGINS` | Comma-separated allowed browser origins (credentials require explicit origins) |
 | `RATE_LIMIT_ENABLED`, `RATE_LIMIT_PER_MINUTE` | Per-client request throttling |

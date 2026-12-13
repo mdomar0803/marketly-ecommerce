@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import master_router
-from app.config import app_settings
+from app.config import app_settings, security_settings
 from app.middleware import (
     RateLimitMiddleware,
     RequestLoggingMiddleware,
@@ -17,7 +17,18 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
 
+logger = logging.getLogger(__name__)
+
 app = FastAPI(title="Marketly E-Commerce Backend")
+
+# Surfaces the cookie policy and allow-list at boot — the two settings that
+# silently break sign-in when they do not match the deployed frontend origin.
+logger.info(
+    "Auth cookies: secure=%s samesite=%s | CORS origins: %s",
+    security_settings.COOKIE_SECURE,
+    security_settings.cookie_samesite,
+    app_settings.cors_origins_list,
+)
 
 app.mount("/media", StaticFiles(directory="media"), name="media")
 

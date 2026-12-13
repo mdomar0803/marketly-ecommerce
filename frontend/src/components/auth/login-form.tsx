@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -22,6 +23,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginForm() {
   const { fetchUser } = useAuth();
+  const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -50,7 +52,19 @@ export default function LoginForm() {
         },
       });
 
-      await fetchUser();
+      // The login endpoint only sets the auth cookies; load the session to
+      // confirm they were stored. A null user here means the browser rejected
+      // the cookies, so say so instead of failing silently.
+      const signedInUser = await fetchUser();
+
+      if (!signedInUser) {
+        setServerError(
+          "Signed in, but your browser blocked the session cookie. Allow cookies for this site and try again.",
+        );
+        return;
+      }
+
+      router.replace("/");
     } catch (error) {
       setServerError(
         getApiErrorMessage(error, "Invalid username or password."),

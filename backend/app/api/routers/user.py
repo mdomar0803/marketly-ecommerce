@@ -23,6 +23,45 @@ from app.config import security_settings
 
 user_router = APIRouter()
 
+ACCESS_TOKEN_MAX_AGE = 60 * 60 * 24 * 1
+REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 7
+
+
+def _auth_cookie_options() -> dict:
+    # Single source of truth for the auth cookie attributes: every set/delete
+    # call must match, or the browser keeps the old cookie around.
+    return {
+        "path": "/",
+        "httponly": True,
+        "secure": security_settings.COOKIE_SECURE,
+        "samesite": security_settings.cookie_samesite,
+    }
+
+
+def _set_auth_cookies(response: Response, tokens: dict) -> None:
+    options = _auth_cookie_options()
+
+    response.set_cookie(
+        "access_token",
+        value=tokens["access_token"],
+        max_age=ACCESS_TOKEN_MAX_AGE,
+        **options,
+    )
+
+    response.set_cookie(
+        "refresh_token",
+        value=tokens["refresh_token"],
+        max_age=REFRESH_TOKEN_MAX_AGE,
+        **options,
+    )
+
+
+def _clear_auth_cookies(response: Response) -> None:
+    options = _auth_cookie_options()
+
+    response.delete_cookie(key="access_token", **options)
+    response.delete_cookie(key="refresh_token", **options)
+
 
 @user_router.post("/register", response_model=UserOut)
 async def register(session: SessionDep, user_data: UserCreate):
@@ -46,23 +85,7 @@ async def login(
 
     response = JSONResponse(content={"message": "Login successful"})
 
-    response.set_cookie(
-        "access_token",
-        value=tokens["access_token"],
-        httponly=True,
-        samesite="lax",
-        secure=security_settings.COOKIE_SECURE,
-        max_age=60 * 60 * 24 * 1,
-    )
-
-    response.set_cookie(
-        "refresh_token",
-        value=tokens["refresh_token"],
-        httponly=True,
-        samesite="lax",
-        secure=security_settings.COOKIE_SECURE,
-        max_age=60 * 60 * 24 * 7,
-    )
+    _set_auth_cookies(response, tokens)
 
     return response
 
@@ -92,23 +115,7 @@ async def refresh_token(session: SessionDep, request: Request):
 
     response = JSONResponse(content={"message": "Token refreshed successfully"})
 
-    response.set_cookie(
-        "access_token",
-        value=tokens["access_token"],
-        httponly=True,
-        samesite="lax",
-        secure=security_settings.COOKIE_SECURE,
-        max_age=60 * 60 * 24 * 1,
-    )
-
-    response.set_cookie(
-        "refresh_token",
-        value=tokens["refresh_token"],
-        httponly=True,
-        samesite="lax",
-        secure=security_settings.COOKIE_SECURE,
-        max_age=60 * 60 * 24 * 7,
-    )
+    _set_auth_cookies(response, tokens)
 
     return response
 
@@ -163,20 +170,6 @@ async def logout(
     if refresh_token:
         await revoke_refresh_token(session, refresh_token)
 
-    response.delete_cookie(
-        key="access_token",
-        path="/",
-        httponly=True,
-        samesite="lax",
-        secure=security_settings.COOKIE_SECURE,
-    )
-
-    response.delete_cookie(
-        key="refresh_token",
-        path="/",
-        httponly=True,
-        samesite="lax",
-        secure=security_settings.COOKIE_SECURE,
-    )
+    _clear_auth_cookies(response)
 
     return {"detail": "Logged out successfully"}

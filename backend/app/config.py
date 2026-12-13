@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _base_config = SettingsConfigDict(
@@ -33,7 +35,28 @@ class SecuritySettings(BaseSettings):
     # the safe production value.
     COOKIE_SECURE: bool = True
 
+    # When the storefront and the API live on different sites (e.g. a Vercel
+    # frontend calling an API on another domain), browsers drop `SameSite=Lax`
+    # auth cookies, so sign-in silently fails. `none` fixes that but is only
+    # honoured together with `Secure`, and it makes the API trust cross-site
+    # requests (CSRF), so prefer hosting both on the same site when possible.
+    # `auto` resolves to `none` for secure cookies and `lax` otherwise.
+    COOKIE_SAMESITE: Literal["auto", "lax", "strict", "none"] = "auto"
+
     model_config = _base_config
+
+    @property
+    def cookie_samesite(self) -> Literal["lax", "strict", "none"]:
+        if self.COOKIE_SAMESITE == "auto":
+            return "none" if self.COOKIE_SECURE else "lax"
+
+        # Browsers reject `SameSite=None` unless the cookie is also `Secure`,
+        # so fall back to `lax` on plain-HTTP local runs instead of losing the
+        # cookie entirely.
+        if self.COOKIE_SAMESITE == "none" and not self.COOKIE_SECURE:
+            return "lax"
+
+        return self.COOKIE_SAMESITE
 
 
 class AppSettings(BaseSettings):
