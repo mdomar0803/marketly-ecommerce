@@ -28,10 +28,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   ),
-  applicationName: "Marketly",
-  title: "Marketly | Online Grocery & Mart",
+  applicationName: "Tanimshut",
+  title: "Tanimshut | Fashion, Electronics & Lifestyle",
   description:
-    "Fresh groceries and everyday essentials, delivered to your door.",
+    "Shop fashion, electronics, and everyday essentials with fast delivery from Tanimshut.",
   robots: { index: true, follow: true },
 };
 
@@ -49,7 +49,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("marketly-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("tanimshut-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`,
           }}
         />
       </head>

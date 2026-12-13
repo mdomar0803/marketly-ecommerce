@@ -9,7 +9,7 @@ const privacyConfig: LegalPageConfig = {
   eyebrow: "Legal",
   title: "Privacy Policy",
   intro:
-    "We collect only what we need to deliver your groceries and run a safe marketplace. This policy explains what we collect, why we collect it, and the choices you have.",
+    "We collect only what we need to deliver your orders and run a safe marketplace. This policy explains what we collect, why we collect it, and the choices you have.",
   icon: ShieldCheck,
   lastUpdated: "November 30, 2026",
   readTime: "9 min read",
@@ -20,10 +20,11 @@ const privacyConfig: LegalPageConfig = {
       body: (
         <>
           <p>
-            Marketly connects local growers and trusted makers with households
-            across Dhaka. To do that, we hold some information about you. This
-            policy explains what we hold, the reasons we hold it, who we share
-            it with, and the rights you have over it.
+            Tanimshut connects trusted brands, authorised sellers, and
+            independent makers with households across Dhaka. To do that, we hold
+            some information about you. This policy explains what we hold, the
+            reasons we hold it, who we share it with, and the rights you have
+            over it.
           </p>
           <p>
             We keep our data handling deliberately minimal. We do not sell your
@@ -64,7 +65,7 @@ const privacyConfig: LegalPageConfig = {
           </ul>
           <p>
             We may also collect a photo you send us when reporting a damaged or
-            spoiled item, so we can review and refund it.
+            faulty item, so we can review and refund it.
           </p>
         </>
       ),
@@ -146,9 +147,9 @@ const privacyConfig: LegalPageConfig = {
             </li>
             <li>
               <strong className="font-semibold text-foreground">
-                Vendors and producers.
+                Sellers and brand partners.
               </strong>{" "}
-              Basic information about what you ordered so the grower or maker
+              Basic information about what you ordered so the seller or brand
               can fulfil it.
             </li>
             <li>
@@ -237,10 +238,10 @@ const privacyConfig: LegalPageConfig = {
             You can update most of your details yourself from your account
             settings. For anything else, email{" "}
             <a
-              href="mailto:support@marketly.com"
+              href="mailto:support@tanimshut.com"
               className="font-semibold text-primary hover:underline"
             >
-              support@marketly.com
+              support@tanimshut.com
             </a>{" "}
             and we will respond within 30 days.
           </p>
@@ -292,15 +293,15 @@ const privacyConfig: LegalPageConfig = {
             <li>
               <strong className="font-semibold text-foreground">Email: </strong>
               <a
-                href="mailto:support@marketly.com"
+                href="mailto:support@tanimshut.com"
                 className="font-semibold text-primary hover:underline"
               >
-                support@marketly.com
+                support@tanimshut.com
               </a>
             </li>
             <li>
               <strong className="font-semibold text-foreground">Post: </strong>
-              Marketly, Dhaka-1204, Bangladesh
+              Tanimshut, Dhaka-1204, Bangladesh
             </li>
           </ul>
         </>

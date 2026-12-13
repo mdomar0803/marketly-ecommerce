@@ -5,12 +5,10 @@ import {
   BadgeCheck,
   Clock,
   HeartHandshake,
-  Leaf,
   MapPin,
   PackageCheck,
   ShieldCheck,
   Sparkles,
-  Sprout,
   Truck,
   Users,
 } from "lucide-react";
@@ -20,29 +18,29 @@ import { Separator } from "@/components/ui/separator";
 
 const stats = [
   { value: "25k+", label: "Orders delivered" },
-  { value: "500+", label: "Local vendors" },
+  { value: "500+", label: "Trusted brands" },
   { value: "12k+", label: "Happy customers" },
   { value: "4.8/5", label: "Average rating" },
 ];
 
 const values = [
   {
-    icon: Leaf,
-    title: "Freshness first",
+    icon: BadgeCheck,
+    title: "Curated quality",
     description:
-      "Produce is picked the same day it ships. If it is not good enough for our own tables, it never reaches yours.",
+      "Every product is checked against our quality and authenticity standards before it goes live. If we would not buy it ourselves, it does not make the cut.",
   },
   {
     icon: HeartHandshake,
-    title: "Local by default",
+    title: "Trusted partners",
     description:
-      "We partner with neighborhood farmers and makers so more of every purchase stays in the community.",
+      "We work directly with brands and authorised sellers so what arrives is genuine, warrantied, and exactly what you ordered.",
   },
   {
     icon: Truck,
     title: "Fast, careful delivery",
     description:
-      "Cold-chain packing and live order tracking keep everything from eggs to herbs in perfect condition.",
+      "Secure packing and live order tracking keep everything from fragile electronics to new-season fashion in perfect condition.",
   },
   {
     icon: ShieldCheck,
@@ -55,27 +53,27 @@ const values = [
 const milestones = [
   {
     year: "2019",
-    title: "A market stall in Dhaka",
+    title: "One shop in Dhaka",
     description:
-      "Marketly started with three vendors, one pickup van, and a promise to make fresh food easier to find.",
+      "Tanimshut started with a single storefront, a small team, and a promise to make good products easier to find.",
   },
   {
     year: "2022",
     title: "Going online",
     description:
-      "We launched our storefront so families could order market-fresh groceries without leaving home.",
+      "We launched our storefront so shoppers could order fashion and electronics without leaving home.",
   },
   {
     year: "2026",
     title: "A growing community",
     description:
-      "Today hundreds of local producers reach thousands of households through a single trusted platform.",
+      "Today hundreds of brands reach thousands of households through a single trusted platform.",
   },
 ];
 
 const promisePoints = [
-  "Hand-checked produce from trusted local growers",
-  "Same-day dispatch on every confirmed order",
+  "Curated fashion, electronics, and lifestyle products",
+  "Genuine items from authorised brand partners",
   "Transparent pricing with no hidden charges",
   "Support that answers like a neighbor, not a script",
 ];
@@ -93,19 +91,19 @@ export function AboutContent() {
             </span>
 
             <h1 className="max-w-xl text-4xl leading-tight text-foreground sm:text-5xl">
-              Bringing the freshest market to your door
+              Bringing the best of fashion and tech to your door
             </h1>
 
             <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Marketly connects local growers and trusted makers with your
-              kitchen. We believe everyday essentials should be fresh, fairly
-              priced, and delivered with care.
+              Tanimshut connects you with trusted brands and independent
+              sellers. We believe everyday essentials and upgrades should be
+              well made, fairly priced, and delivered with care.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button size="lg" asChild>
                 <Link href="/shop">
-                  Shop the market
+                  Shop the collection
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -129,8 +127,8 @@ export function AboutContent() {
           <div className="relative">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border/70 bg-muted shadow-sm">
               <Image
-                src="https://picsum.photos/seed/marketly-about-hero/1200/900"
-                alt="Fresh produce at a local market"
+                src="https://picsum.photos/seed/tanimshut-about-hero/1200/900"
+                alt="Fashion and lifestyle products in a studio"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -140,14 +138,14 @@ export function AboutContent() {
 
             <div className="absolute -bottom-6 left-6 flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-lg sm:left-8">
               <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Sprout className="size-5" />
+                <ShieldCheck className="size-5" />
               </span>
               <div>
                 <p className="font-heading text-sm font-bold text-foreground">
-                  100% locally sourced
+                  100% authentic
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Fresh from nearby farms
+                  Sourced from trusted brands
                 </p>
               </div>
             </div>
@@ -177,8 +175,8 @@ export function AboutContent() {
           <div className="order-2 grid grid-cols-2 gap-4 lg:order-1">
             <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-border/70 bg-muted">
               <Image
-                src="https://picsum.photos/seed/marketly-about-farm/800/1000"
-                alt="A local farmer inspecting fresh vegetables"
+                src="https://picsum.photos/seed/tanimshut-about-farm/800/1000"
+                alt="New-season clothing on display"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"
@@ -186,8 +184,8 @@ export function AboutContent() {
             </div>
             <div className="relative mt-8 aspect-[3/4] overflow-hidden rounded-2xl border border-border/70 bg-muted">
               <Image
-                src="https://picsum.photos/seed/marketly-about-basket/800/1000"
-                alt="A basket of freshly delivered groceries"
+                src="https://picsum.photos/seed/tanimshut-about-basket/800/1000"
+                alt="A selection of electronics and accessories"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"
@@ -200,14 +198,14 @@ export function AboutContent() {
               Why we exist
             </span>
             <h2 className="text-3xl leading-tight text-foreground sm:text-4xl">
-              Better groceries, built around real people
+              Better shopping, built around real people
             </h2>
             <p className="text-base leading-relaxed text-muted-foreground">
-              We grew up shopping at crowded markets where the best produce
-              disappeared before noon — and where the people who grew it rarely
-              got a fair share. Marketly is our answer: one place where
-              shoppers get freshness and convenience, and local vendors get a
-              dependable way to reach them.
+              We grew up hunting across crowded markets and endless listings for
+              things that were actually worth buying — and where the people who
+              made them rarely got a fair share. Tanimshut is our answer: one
+              place where shoppers get quality and convenience, and independent
+              sellers get a dependable way to reach them.
             </p>
 
             <ul className="flex flex-col gap-3">
@@ -235,7 +233,7 @@ export function AboutContent() {
             Values we shop by
           </h2>
           <p className="mt-3 text-base text-muted-foreground">
-            Every order is a small vote for the kind of food system we want to
+            Every order is a small vote for the kind of shopping we want to
             build together.
           </p>
         </div>
@@ -268,7 +266,7 @@ export function AboutContent() {
               Our journey
             </span>
             <h2 className="mt-2 text-3xl leading-tight text-foreground sm:text-4xl">
-              From a single stall to your doorstep
+              From a single shop to your doorstep
             </h2>
           </div>
 
@@ -300,11 +298,11 @@ export function AboutContent() {
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <h2 className="text-2xl leading-tight text-foreground sm:text-3xl">
-                Ready to fill your basket?
+                Ready to upgrade your everyday?
               </h2>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                Browse the market, meet our vendors, and get fresh essentials
-                delivered today.
+                Browse the collection, discover new brands, and get your order
+                delivered fast.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">

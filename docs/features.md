@@ -1,4 +1,4 @@
-# Marketly — Feature List & Phased Delivery Plan
+# Tanimshut — Feature List & Phased Delivery Plan
 
 This document derives the feature set from the backend API surface documented in
 [`docs/api-list.md`](./api-list.md) and maps it against both the `backend/` and

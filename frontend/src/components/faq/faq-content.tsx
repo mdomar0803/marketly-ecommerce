@@ -50,8 +50,8 @@ const reachOut = [
   {
     icon: Mail,
     label: "Email us",
-    value: "support@marketly.com",
-    href: "mailto:support@marketly.com",
+    value: "support@tanimshut.com",
+    href: "mailto:support@tanimshut.com",
   },
   {
     icon: MapPin,
@@ -72,8 +72,8 @@ export function FaqContent() {
           Frequently asked questions
         </h1>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Everything about ordering, delivery, returns, and the produce we source
-          from local growers. If your question is not here, our support team is a
+          Everything about ordering, delivery, returns, and the products we stock
+          from trusted brands. If your question is not here, our support team is a
           message away.
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">

@@ -92,7 +92,7 @@ export function printOrderReceipt(
   <div class="wrap">
     <header>
       <div>
-        <h1>Marketly</h1>
+        <h1>Tanimshut</h1>
         <p class="muted">Order receipt</p>
       </div>
       <div class="right">
@@ -126,7 +126,7 @@ export function printOrderReceipt(
       <div class="grand"><span>Total paid</span><span>${formatCurrency(order.total_price)}</span></div>
     </div>
 
-    <footer>Thank you for shopping with Marketly. Generated on ${escapeHtml(formatDateTime(new Date().toISOString()))}.</footer>
+    <footer>Thank you for shopping with Tanimshut. Generated on ${escapeHtml(formatDateTime(new Date().toISOString()))}.</footer>
   </div>
 </body>
 </html>`;

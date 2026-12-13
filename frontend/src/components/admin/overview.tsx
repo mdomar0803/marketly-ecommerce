@@ -158,7 +158,7 @@ export function AdminOverview() {
               Welcome back, {firstName}.
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-secondary-foreground/70">
-              Manage the Marketly catalog, keep categories tidy, and move
+              Manage the Tanimshut catalog, keep categories tidy, and move
               orders through fulfilment — all from the admin endpoints that
               already exist in the backend.
             </p>

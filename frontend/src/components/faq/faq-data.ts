@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Headset, Sprout, Truck, Undo2, User, Wallet } from "lucide-react";
+import { BadgeCheck, Headset, Truck, Undo2, User, Wallet } from "lucide-react";
 
 export type FaqItem = {
   id: string;
@@ -20,7 +20,7 @@ export const faqCategories: FaqCategory[] = [
     slug: "orders",
     title: "Orders & Delivery",
     icon: Truck,
-    description: "How your groceries reach your kitchen.",
+    description: "How your order reaches your door.",
     items: [
       {
         id: "delivery-speed",
@@ -44,13 +44,13 @@ export const faqCategories: FaqCategory[] = [
         id: "add-items-after-order",
         question: "Can I add items to an order after it is placed?",
         answer:
-          "You can add items until the order status is Picking. After that the basket is sealed so riders do not have to go back to the vendors. Open My Orders and use Add items on any order that is still being picked.",
+          "You can add items until the order status is Picking. After that the order is sealed so our warehouse team can pack it without delays. Open My Orders and use Add items on any order that is still being picked.",
       },
       {
         id: "track-order",
         question: "How do I track my order?",
         answer:
-          "Open My Orders and select the order to see its live status: Confirmed, Picking, Out for delivery, Delivered. You also get a WhatsApp message when the rider leaves the vendor hub with your parcel.",
+          "Open My Orders and select the order to see its live status: Confirmed, Picking, Out for delivery, Delivered. You also get a WhatsApp message when the courier leaves our fulfilment hub with your parcel.",
       },
     ],
   },
@@ -61,22 +61,22 @@ export const faqCategories: FaqCategory[] = [
     description: "When something is not right.",
     items: [
       {
-        id: "damaged-produce",
-        question: "My produce arrived wilted. What do I do?",
+        id: "damaged-item",
+        question: "My item arrived damaged. What do I do?",
         answer:
-          "Send a photo within 24 hours of delivery through the contact form and we will refund the affected items or replace them on your next order, whichever you prefer. You do not need to return produce.",
+          "Send a photo within 24 hours of delivery through the contact form and we will refund the affected items or replace them on your next order, whichever you prefer. Keep the original packaging until the claim is settled.",
       },
       {
         id: "return-window",
         question: "What is the return window for other items?",
         answer:
-          "You have 3 days from delivery to request a refund or exchange for anything damaged, expired, or not what you ordered. Perishable goods are covered for 24 hours; sealed packaged items get the full 3 days.",
+          "You have 7 days from delivery to request a refund or exchange for anything damaged, defective, or not what you ordered. Faulty electronics and unworn clothing are covered for the full 7 days; opened or used items are only covered if they are faulty.",
       },
       {
         id: "change-of-mind",
         question: "Can I return something I simply changed my mind about?",
         answer:
-          "For non-perishable, unopened items, yes. Return them within 3 days for a full refund or store credit. We do not collect from your home — drop them at the Marketly pickup point on Road 11, Dhanmondi.",
+          "For unused items in their original packaging, yes. Return them within 7 days for a full refund or store credit. We do not collect from your home — drop them at the Tanimshut pickup point on Road 11, Dhanmondi.",
       },
       {
         id: "refund-timeline",
@@ -88,7 +88,7 @@ export const faqCategories: FaqCategory[] = [
         id: "missing-items",
         question: "My order was missing an item. Is that a refund or a replacement?",
         answer:
-          "Tell us about the missing item within 24 hours and we will either add it to your next order at no cost or credit the amount to your account. Every short pick is logged so our vendor team gets the feedback.",
+          "Tell us about the missing item within 24 hours and we will either add it to your next order at no cost or credit the amount to your account. Every short pick is logged so our fulfilment team gets the feedback.",
       },
     ],
   },
@@ -108,25 +108,25 @@ export const faqCategories: FaqCategory[] = [
         id: "no-hidden-fees",
         question: "Is there a delivery fee on top of the product price?",
         answer:
-          "The total you see at checkout is the total you pay. Product prices already cover vendor and handling costs, and we never add a service fee at the last step.",
+          "The total you see at checkout is the total you pay. Product prices already cover supplier and handling costs, and we never add a service fee at the last step.",
       },
       {
         id: "price-comparison",
-        question: "How do your prices compare to the local bazaar?",
+        question: "How do your prices compare to high-street and online stores?",
         answer:
-          "Marketly prices sit close to walk-in bazaar rates and often come in below them for bulk staples. Vendors set their own prices, and every listing shows the unit — per kg, per piece, or per 500 g — so comparisons stay honest.",
+          "Tanimshut prices stay close to the recommended retail price and often come in below it during seasonal sales. Brands and sellers set their own prices, and every listing shows exactly what you get — the model, size, or pack — so comparisons stay honest.",
       },
       {
         id: "fresh-pass",
         question: "Do you have a membership or subscription?",
         answer:
-          "Marketly Fresh Pass gives you 5% off produce, free delivery over ৳1,500, and early access to weekend harvest boxes. It costs ৳990 a month and you can cancel any time from Account, then Security.",
+          "Tanimshut Plus gives you 5% off every order, free delivery over ৳1,500, and early access to seasonal sales. It costs ৳990 a month and you can cancel any time from Account, then Security.",
       },
       {
         id: "double-charge",
         question: "Can I get a refund if I was double charged?",
         answer:
-          "Yes, and we are sorry for the trouble. Send the order number and the last four digits of your card. Duplicate charges are reversed within 3 working days without you having to chase the vendor.",
+          "Yes, and we are sorry for the trouble. Send the order number and the last four digits of your card. Duplicate charges are reversed within 3 working days without you having to chase the seller.",
       },
     ],
   },
@@ -134,7 +134,7 @@ export const faqCategories: FaqCategory[] = [
     slug: "account",
     title: "Your Account",
     icon: User,
-    description: "Your Marketly profile.",
+    description: "Your Tanimshut profile.",
     items: [
       {
         id: "account-required",
@@ -170,39 +170,39 @@ export const faqCategories: FaqCategory[] = [
   },
   {
     slug: "products",
-    title: "Products & Vendors",
-    icon: Sprout,
-    description: "What we source, and how we guarantee it.",
+    title: "Products & Brands",
+    icon: BadgeCheck,
+    description: "What we stock, and how we guarantee it.",
     items: [
       {
         id: "sourcing",
-        question: "Where do your vegetables come from?",
+        question: "Where do your products come from?",
         answer:
-          "From our vendor network in and around Dhaka — farms in Savar and Gazipur for leafy greens and roots, and market collectors for whatever is best that morning. Every product page lists the vendor it came from.",
+          "From brand partners, authorised distributors, and independent sellers in and around Dhaka. Every product page lists the brand and the seller, so you always know who stands behind what you buy.",
       },
       {
         id: "freshness-standard",
-        question: "How do you decide what is fresh enough to list?",
+        question: "How do you decide what is good enough to list?",
         answer:
-          "Our quality team inspects every delivery at the vendor hub. Anything that would not pass our own table is rejected and never listed. If a delivery fails inspection twice in a row, that vendor is paused.",
+          "Our quality team checks every new seller and every batch against our quality and authenticity standards. Anything counterfeit, damaged, or not as described is rejected and never listed. If a seller fails twice in a row, they are paused.",
       },
       {
         id: "organic-claims",
-        question: "Are the products organic?",
+        question: "Are your products authentic?",
         answer:
-          "Some are, and those carry an organic badge along with the vendor's certification. Anything labelled organic has a current certificate on file with us. Unlabelled products use standard farming but still go through our freshness and residue checks.",
+          "Yes. We buy from authorised distributors and sellers who can prove their supply chain. Electronics carry valid warranties and serial numbers, and fashion items match the brand's official specification. Parallel imports are never sold as official stock.",
       },
       {
         id: "out-of-stock",
         question: "What happens when a product is out of stock?",
         answer:
-          "Out-of-stock items show a Notify me button that emails you when the vendor restocks. Harvest items like leafy greens usually come back within 24 to 48 hours.",
+          "Out-of-stock items show a Notify me button that emails you when the seller restocks. Popular electronics and seasonal fashion usually come back within 3 to 7 days.",
       },
       {
         id: "local-goods",
         question: "Do you sell locally made goods too?",
         answer:
-          "Yes. Alongside fresh produce we stock bakery items, dairy from local dairies, and pantry staples from local millers and bakers — all sourced from vendors within the city.",
+          "Yes. Alongside international brands we stock clothing, accessories, and home goods from local designers and makers — all vetted by our team before they go live.",
       },
     ],
   },
@@ -237,10 +237,10 @@ export const faqCategories: FaqCategory[] = [
           "If the rider is more than 90 minutes past your slot, tell us and we will credit ৳100 to your next order automatically. If the order never arrived, we refund it in full the same day.",
       },
       {
-        id: "harvest-boxes",
-        question: "Do you accept returns on gift hampers and harvest boxes?",
+        id: "gift-sets",
+        question: "Do you accept returns on gift sets and bundles?",
         answer:
-          "Harvest boxes are perishable and cannot be returned, but every item inside is covered by the same quality promise — anything damaged or under-par is replaced on your next order. Gift hampers can be returned unopened within 3 days.",
+          "Sealed gift sets and bundles can be returned unopened within 7 days. Anything faulty or damaged inside is covered by the same quality promise — we replace it on your next order, and electronics keep their full manufacturer warranty.",
       },
     ],
   },

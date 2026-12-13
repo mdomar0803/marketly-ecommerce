@@ -21,7 +21,7 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const STORAGE_KEY = "marketly-theme";
+const STORAGE_KEY = "tanimshut-theme";
 const VALID_THEMES: Theme[] = ["light", "dark", "system"];
 
 const mediaQuery = () =>

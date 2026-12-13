@@ -1,10 +1,10 @@
-# AGENTS.md — Marketly E-Commerce
+# AGENTS.md — Tanimshut E-Commerce
 
 Guidance for AI agents working in this repository. Read this before making changes.
 
 ## Project Overview
 
-Marketly is a full-stack e-commerce platform with two independent packages:
+Tanimshut is a full-stack e-commerce platform with two independent packages:
 
 | Directory | Stack | Purpose |
 |---|---|---|
@@ -169,7 +169,7 @@ result = await session.execute(statement)
 
 **Account area.** `/account` (`app/account/`, `components/account/`) is a guarded, breadcrumbed dashboard; order/address data comes from the `use-account-data.ts` hooks, which wrap `lib/account-api.ts`.
 
-**Theme context.** `useTheme()` exposes `{ theme, resolvedTheme, setTheme, toggleTheme }` with `light | dark | system`, persisted under the `marketly-theme` localStorage key; it toggles the `dark` class on `<html>`. The `ThemeToggle` component lives in `components/layout/theme-toggle.tsx`.
+**Theme context.** `useTheme()` exposes `{ theme, resolvedTheme, setTheme, toggleTheme }` with `light | dark | system`, persisted under the `tanimshut-theme` localStorage key; it toggles the `dark` class on `<html>`. The `ThemeToggle` component lives in `components/layout/theme-toggle.tsx`.
 
 **Base URL.** `process.env.NEXT_PUBLIC_API_BASE_URL` from `frontend/.env`, used by RTK Query, server components, images and the `/api/*` proxy rewrite. Browser auth/cart calls are relative and go through that rewrite.
 

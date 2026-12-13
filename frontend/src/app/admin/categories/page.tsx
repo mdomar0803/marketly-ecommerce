@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CategoriesManager } from "@/components/admin/categories-manager";
 
 export const metadata: Metadata = {
-  title: "Categories | Marketly Admin",
+  title: "Categories | Tanimshut Admin",
 };
 
 export default function AdminCategoriesPage() {

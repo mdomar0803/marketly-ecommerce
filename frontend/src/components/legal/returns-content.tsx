@@ -9,7 +9,7 @@ const returnsConfig: LegalPageConfig = {
   eyebrow: "Legal",
   title: "Return Policy",
   intro:
-    "We want your order to be right. If something arrives damaged, spoiled, or not as described, we will make it right — usually within 24 hours.",
+    "We want your order to be right. If something arrives damaged, defective, or not as described, we will make it right — usually within 24 hours.",
   icon: RotateCcw,
   lastUpdated: "November 30, 2026",
   readTime: "7 min read",
@@ -20,15 +20,14 @@ const returnsConfig: LegalPageConfig = {
       body: (
         <>
           <p>
-            Most of what we sell is fresh, and freshness cannot be returned once
-            an item is in your kitchen. But if an item arrives damaged,
-            spoiled, expired, or materially different from its description, that
-            is on us — not you.
+            We want you to love what you order. If an item arrives damaged,
+            defective, or materially different from its description, that is on
+            us — not you.
           </p>
           <p>
             For those cases we offer a full refund, a replacement, or a credit
-            to your Marketly account, whichever you prefer. We will not ask you
-            to send spoiled food back to us.
+            to your Tanimshut account, whichever you prefer. We will not ask you
+            to send damaged items back unless the return is a change of mind.
           </p>
         </>
       ),
@@ -39,17 +38,17 @@ const returnsConfig: LegalPageConfig = {
       body: (
         <>
           <p>
-            Eligibility depends on the product. Sealed, shelf-stable items are
-            returnable within 7 days of delivery in their original packaging.
-            Fresh and perishable goods follow a different rule.
+            Eligibility depends on the product. Unused items in their original
+            packaging are returnable within 7 days of delivery. Some categories
+            follow a different rule.
           </p>
           <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
             <li>
               <strong className="font-semibold text-foreground">
-                Fresh produce, dairy, meat, bakery, and frozen goods.
+                Worn clothing, underwear, and personal-care items.
               </strong>{" "}
-              Not returnable for change of mind, but always covered for
-              quality issues reported within 24 hours of delivery.
+              Not returnable for change of mind once opened or worn, but always
+              covered for quality issues reported within 24 hours of delivery.
             </li>
             <li>
               <strong className="font-semibold text-foreground">
@@ -109,7 +108,7 @@ const returnsConfig: LegalPageConfig = {
                 </tr>
                 <tr>
                   <td className="border-b border-border px-4 py-3 font-medium text-foreground">
-                    Spoiled or expired
+                    Defective or faulty
                   </td>
                   <td className="border-b border-border px-4 py-3">24 hours</td>
                   <td className="border-b border-border px-4 py-3">
@@ -185,10 +184,10 @@ const returnsConfig: LegalPageConfig = {
             If you would rather talk to a person, our support team can open the
             request for you at{" "}
             <a
-              href="mailto:support@marketly.com"
+              href="mailto:support@tanimshut.com"
               className="font-semibold text-primary hover:underline"
             >
-              support@marketly.com
+              support@tanimshut.com
             </a>
             .
           </p>
@@ -241,8 +240,8 @@ const returnsConfig: LegalPageConfig = {
         <>
           <p>
             You can cancel an order from your account any time before it is
-            dispatched. Because our produce is picked to order, orders placed
-            within 60 minutes of dispatch may already be picked and cannot be
+            dispatched. Because orders are packed quickly, orders placed within
+            60 minutes of dispatch may already be packed and cannot be
             cancelled — but you can still return the items under the rules
             above.
           </p>
@@ -259,18 +258,19 @@ const returnsConfig: LegalPageConfig = {
       title: "What we cannot accept",
       body: (
         <>
-          <p>To keep returns fair for our growers and other customers, we
+          <p>To keep returns fair for our sellers and other customers, we
             cannot accept:</p>
           <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-primary">
             <li>
-              Change-of-mind returns on fresh perishable goods once delivered.
+              Change-of-mind returns on worn clothing or opened electronics
+              once delivered.
             </li>
             <li>
-              Items consumed, cooked, or otherwise used after delivery.
+              Items used, worn, installed, or damaged after delivery.
             </li>
             <li>
-              Packaged goods returned without their original packaging, or with
-              seals broken.
+              Items returned without their original packaging, or with seals
+              broken.
             </li>
             <li>Items returned outside the applicable time window.</li>
             <li>
@@ -297,10 +297,10 @@ const returnsConfig: LegalPageConfig = {
             <li>
               <strong className="font-semibold text-foreground">Email: </strong>
               <a
-                href="mailto:support@marketly.com"
+                href="mailto:support@tanimshut.com"
                 className="font-semibold text-primary hover:underline"
               >
-                support@marketly.com
+                support@tanimshut.com
               </a>
             </li>
             <li>
@@ -314,7 +314,7 @@ const returnsConfig: LegalPageConfig = {
             </li>
             <li>
               <strong className="font-semibold text-foreground">Post: </strong>
-              Marketly, Dhaka-1204, Bangladesh
+              Tanimshut, Dhaka-1204, Bangladesh
             </li>
           </ul>
         </>

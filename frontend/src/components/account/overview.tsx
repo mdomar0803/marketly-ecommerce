@@ -92,7 +92,7 @@ export function AccountOverview() {
               Welcome back, {firstName}.
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Everything about your Marketly orders, deliveries, and account
+              Everything about your Tanimshut orders, deliveries, and account
               lives here — no digging required.
             </p>
 
@@ -119,7 +119,7 @@ export function AccountOverview() {
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-foreground">
-                  {user?.name ?? "Marketly customer"}
+                  {user?.name ?? "Tanimshut customer"}
                 </p>
                 <p className="truncate text-[11px] text-muted-foreground">
                   {user?.email ?? "Signed in"}

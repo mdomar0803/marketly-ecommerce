@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { AboutContent } from "@/components/about/about-content";
 
 export const metadata: Metadata = {
-  title: "About Us | Marketly",
+  title: "About Us | Tanimshut",
   description:
-    "Learn how Marketly connects local growers and trusted makers with your kitchen — fresh groceries, fair prices, and same-day delivery.",
+    "Learn how Tanimshut brings fashion, electronics, and everyday essentials together — trusted brands, fair prices, and fast delivery.",
 };
 
 export default function AboutUsPage() {

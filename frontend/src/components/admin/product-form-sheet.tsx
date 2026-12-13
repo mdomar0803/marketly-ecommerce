@@ -327,7 +327,7 @@ export function ProductFormSheet({
                     id="product-brand"
                     value={brand}
                     onChange={(event) => setBrand(event.target.value)}
-                    placeholder="e.g. Marketly Select"
+                    placeholder="e.g. Tanimshut Select"
                     className="h-11"
                   />
                 </div>

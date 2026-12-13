@@ -9,18 +9,18 @@ import Link from "next/link";
 const slides = [
   {
     id: "slide-1",
-    eyebrow: "100% Organic",
+    eyebrow: "New Season",
     heading: ["Sign up & get", "20% off"],
-    subheading: "Everyday fresh vegetables, delivered fast.",
-    image: "https://picsum.photos/seed/hero-veggies/1600/700",
+    subheading: "Fresh fashion drops and everyday essentials, delivered fast.",
+    image: "https://picsum.photos/seed/hero-fashion/1600/700",
     cta: { label: "Shop Now", href: "/shop" },
   },
   {
     id: "slide-2",
     eyebrow: "Weekly Newsletter",
-    heading: ["Fresh Vegetables", "Big Discount"],
+    heading: ["Tech & Gadgets", "Big Discount"],
     subheading: "Sign up for the daily newsletter",
-    image: "https://picsum.photos/seed/hero-fruit/1600/700",
+    image: "https://picsum.photos/seed/hero-electronics/1600/700",
     cta: { label: "Subscribe", href: "#newsletter" },
   },
 ];

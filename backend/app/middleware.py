@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-logger = logging.getLogger("marketly.requests")
+logger = logging.getLogger("tanimshut.requests")
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):

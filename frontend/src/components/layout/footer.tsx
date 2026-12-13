@@ -8,8 +8,7 @@ import { RxInstagramLogo } from "react-icons/rx";
 import { mainNavLinks } from "@/lib/types/nav-links";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { Separator } from "@/components/ui/separator";
-import Image from "next/image";
-import Logo from "../../../public/assets/images/header/marketly-logo.webp";
+import { Logo } from "@/components/layout/logo";
 import { Suspense } from "react";
 import FooterCategories from "./footer-categories";
 import { FooterCategoriesSkeleton } from "./footer-categories-skeleton";
@@ -51,7 +50,7 @@ export function Footer() {
               Subscribe to our newsletter
             </h3>
             <p className="text-sm text-muted-foreground">
-              Get the latest deals and grocery tips, straight to your inbox.
+              Get the latest deals and shopping tips, straight to your inbox.
             </p>
           </div>
           <NewsletterForm />
@@ -60,20 +59,10 @@ export function Footer() {
 
       <div className="container grid grid-cols-2 gap-8 py-12 sm:grid-cols-2 lg:grid-cols-5">
         <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
-          <Link
-            href="/"
-            aria-label="Marketly home"
-            className="w-42 h-13 flex shrink-0 items-center"
-          >
-            <Image
-              src={Logo}
-              alt="Marketly Logo"
-              className="transition-[filter] duration-300 dark:invert dark:hue-rotate-180"
-            />
-          </Link>
+          <Logo />
           <p className="text-sm text-muted-foreground">
-            Fresh groceries and everyday essentials, delivered from local
-            vendors to your door.
+            Fashion, electronics, and everyday essentials from trusted brands,
+            delivered to your door.
           </p>
           <div className="space-y-2 text-sm text-muted-foreground">
             <p className="flex items-center gap-2">
@@ -83,7 +72,7 @@ export function Footer() {
               <Phone className="size-4 text-primary" /> +1 800 900 122
             </p>
             <p className="flex items-center gap-2">
-              <Mail className="size-4 text-primary" /> support@marketly.com
+              <Mail className="size-4 text-primary" /> support@tanimshut.com
             </p>
           </div>
         </div>
@@ -153,7 +142,7 @@ export function Footer() {
 
       <div className="container flex flex-col items-center justify-between gap-4 py-6 sm:flex-row">
         <p className="text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} Marketly. All rights reserved.
+          &copy; {new Date().getFullYear()} Tanimshut. All rights reserved.
         </p>
 
         <div className="flex items-center gap-3">

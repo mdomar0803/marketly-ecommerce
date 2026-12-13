@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SecurityView } from "@/components/account/security-view";
 
 export const metadata: Metadata = {
-  title: "Security | Marketly Account",
+  title: "Security | Tanimshut Account",
   description: "Change your password and review session security.",
 };
 

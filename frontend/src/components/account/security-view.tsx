@@ -103,7 +103,7 @@ export function SecurityView() {
       <AccountPageHeader
         eyebrow="Account"
         title="Security"
-        description="Change your password and review how your Marketly session is protected."
+        description="Change your password and review how your Tanimshut session is protected."
       />
 
       {success && (
@@ -307,7 +307,7 @@ export function SecurityView() {
             <ul className="space-y-3 text-xs leading-relaxed text-muted-foreground">
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                Never reuse your Marketly password on other sites.
+                Never reuse your Tanimshut password on other sites.
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />

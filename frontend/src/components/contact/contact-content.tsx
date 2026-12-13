@@ -30,8 +30,8 @@ const contactDetails = [
   {
     icon: Mail,
     label: "Email us",
-    value: "support@marketly.com",
-    href: "mailto:support@marketly.com",
+    value: "support@tanimshut.com",
+    href: "mailto:support@tanimshut.com",
   },
   {
     icon: Clock,
@@ -103,7 +103,7 @@ export function ContactContent() {
               Follow along
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Fresh finds, vendor stories, and weekly offers.
+              New arrivals, brand stories, and weekly offers.
             </p>
             <div className="mt-4 flex items-center gap-3">
               {socialLinks.map(({ icon: Icon, href, label }) => (

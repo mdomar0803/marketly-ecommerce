@@ -48,7 +48,7 @@ const benefits: {
 export function HomeBenefits() {
   return (
     <section
-      aria-label="Why shop with Marketly"
+      aria-label="Why shop with Tanimshut"
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
     >
       {benefits.map((benefit) => {

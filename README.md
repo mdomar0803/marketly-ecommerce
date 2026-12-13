@@ -1,4 +1,4 @@
-# Marketly — E-Commerce Platform
+# Tanimshut — E-Commerce Platform
 
 A full-stack e-commerce app with two independent packages:
 

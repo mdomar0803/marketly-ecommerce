@@ -17,9 +17,9 @@ import type { HomePageData } from "@/lib/types/home";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Marketly | Online Grocery & Mart",
+  title: "Tanimshut | Fashion, Electronics & Lifestyle",
   description:
-    "Shop fresh groceries, pantry staples, and everyday essentials with fast delivery from Marketly.",
+    "Shop fashion, electronics, and everyday essentials with fast delivery from Tanimshut.",
   alternates: { canonical: "/" },
 };
 

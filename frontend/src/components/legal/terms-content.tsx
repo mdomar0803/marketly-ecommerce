@@ -9,7 +9,7 @@ const termsConfig: LegalPageConfig = {
   eyebrow: "Legal",
   title: "Terms & Conditions",
   intro:
-    "These terms govern your use of the Marketly website and our grocery delivery service. By placing an order or creating an account, you agree to the rules below.",
+    "These terms govern your use of the Tanimshut website and our online shopping and delivery service. By placing an order or creating an account, you agree to the rules below.",
   icon: Scale,
   lastUpdated: "November 30, 2026",
   readTime: "8 min read",
@@ -20,7 +20,7 @@ const termsConfig: LegalPageConfig = {
       body: (
         <>
           <p>
-            By accessing or using the Marketly platform, including our website,
+            By accessing or using the Tanimshut platform, including our website,
             mobile experience, and delivery services (together, the
             &ldquo;Service&rdquo;), you agree to be bound by these Terms &amp;
             Conditions and our related policies. If you do not agree with any
@@ -52,10 +52,10 @@ const termsConfig: LegalPageConfig = {
             fraudulently, or that you have breached these terms. Tell us
             promptly at{" "}
             <a
-              href="mailto:support@marketly.com"
+              href="mailto:support@tanimshut.com"
               className="font-semibold text-primary hover:underline"
             >
-              support@marketly.com
+              support@tanimshut.com
             </a>{" "}
             if you suspect any unauthorised access to your account.
           </p>
@@ -75,10 +75,11 @@ const termsConfig: LegalPageConfig = {
             listed in error, or we cannot deliver to the given address.
           </p>
           <p>
-            Because much of our produce is fresh and picked to order, items may
-            occasionally be substituted with a comparable alternative of equal
-            or greater value. If a substitution happens, the difference is
-            credited back to your account automatically.
+            Because popular items can sell out, we may occasionally offer a
+            comparable alternative of equal or greater value. We will only
+            substitute after confirming with you, and if the alternative is not
+            suitable the difference is credited back to your account
+            automatically.
           </p>
         </>
       ),
@@ -90,9 +91,9 @@ const termsConfig: LegalPageConfig = {
         <>
           <p>
             All prices are shown in Bangladeshi Taka (BDT) and include applicable
-            taxes unless stated otherwise. Prices for fresh goods may change
-            daily to reflect harvest and market conditions, and the price shown
-            at checkout is the price charged.
+            taxes unless stated otherwise. Prices and promotions may change to
+            reflect supplier and market conditions, and the price shown at
+            checkout is the price charged.
           </p>
           <p>
             Delivery and service charges are calculated at checkout and shown
@@ -135,10 +136,10 @@ const termsConfig: LegalPageConfig = {
       body: (
         <>
           <p>
-            Fresh perishable goods cannot be returned once delivered, except
-            where they are damaged, spoiled, or not as described. For sealed,
-            shelf-stable items, you may request a return within 7 days of
-            delivery in original packaging. Our{" "}
+            Opened, used, or worn items cannot be returned once delivered,
+            except where they are damaged, defective, or not as described. For
+            unused items in their original packaging, you may request a return
+            within 7 days of delivery. Our{" "}
             <a
               href="/returns"
               className="font-semibold text-primary hover:underline"
@@ -161,7 +162,7 @@ const termsConfig: LegalPageConfig = {
       body: (
         <>
           <p>
-            You agree not to use the Service to harass or abuse our vendors,
+            You agree not to use the Service to harass or abuse our sellers,
             couriers, or staff; to place fraudulent orders; to attempt to
             access other customers&rsquo; accounts or data; to scrape,
             overload, or disrupt our systems; or to resell our products for
@@ -180,16 +181,16 @@ const termsConfig: LegalPageConfig = {
       body: (
         <>
           <p>
-            The Marketly name, logo, brand identity, website design, product
-            photography, and software are owned by Marketly or our licensors.
+            The Tanimshut name, logo, brand identity, website design, product
+            photography, and software are owned by Tanimshut or our licensors.
             All rights not expressly granted are reserved. You may not copy,
             reproduce, or republish our content commercially without written
             permission.
           </p>
           <p>
-            Produce and vendor photography on our platform remains the property
-            of the photographers and growers who created it, licensed to us for
-            use on the Service.
+            Product and seller photography on our platform remains the property
+            of the photographers and brand owners who created it, licensed to us
+            for use on the Service.
           </p>
         </>
       ),

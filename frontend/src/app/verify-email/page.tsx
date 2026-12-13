@@ -7,8 +7,8 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { VerifyEmailView } from "@/components/auth/verify-email-view";
 
 export const metadata: Metadata = {
-  title: "Verify Email | Marketly",
-  description: "Confirm your Marketly email address.",
+  title: "Verify Email | Tanimshut",
+  description: "Confirm your Tanimshut email address.",
   robots: { index: false, follow: false },
 };
 
@@ -16,7 +16,7 @@ export default function VerifyEmailPage() {
   return (
     <AuthCard
       title="Verify Email"
-      subtitle="Confirming your email address with Marketly"
+      subtitle="Confirming your email address with Tanimshut"
       footer={
         <p className="text-xs text-center text-muted-foreground">
           Not your account?{" "}

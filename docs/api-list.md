@@ -1,4 +1,4 @@
-# Marketly API List
+# Tanimshut API List
 
 All routes are mounted under the `/api` prefix by `backend/app/api/routes.py`.
 Base URL in local development: `http://localhost:8000` (interactive docs at `/docs`).
@@ -217,7 +217,7 @@ Router: `backend/app/api/routers/payment.py`
 
 | Method | Path | Auth | Response |
 |---|---|---|---|
-| `GET` | `/` | None | `{ "message": "Welcome to the Marketly E-Commerce API" }` |
+| `GET` | `/` | None | `{ "message": "Welcome to the Tanimshut E-Commerce API" }` |
 | `GET` | `/media/*` | None | Static file mount serving `backend/media/` (product images) |
 
 ---

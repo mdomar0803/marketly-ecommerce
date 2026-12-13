@@ -32,17 +32,17 @@ export async function generateMetadata({
 
   if (!product) {
     return {
-      title: "Product not found | Marketly",
+      title: "Product not found | Tanimshut",
       robots: { index: false, follow: true },
     };
   }
 
   const description =
     product.description?.slice(0, 160) ??
-    "Shop this product on Marketly with fast delivery.";
+    "Shop this product on Tanimshut with fast delivery.";
 
   return {
-    title: `${product.title} | Marketly`,
+    title: `${product.title} | Tanimshut`,
     description,
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {

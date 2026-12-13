@@ -39,7 +39,7 @@ export default function RegisterPage() {
             Create an Account
           </h1>
           <p className="text-sm text-muted-foreground">
-            Join Marketly today to manage orders and explore products
+            Join Tanimshut today to manage orders and explore products
           </p>
         </div>
 

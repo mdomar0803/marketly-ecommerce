@@ -9,7 +9,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthCard
       title="Reset Password"
-      subtitle="Choose a new password for your Marketly account"
+      subtitle="Choose a new password for your Tanimshut account"
       footer={
         <p className="text-xs text-center text-muted-foreground">
           Need a fresh link?{" "}

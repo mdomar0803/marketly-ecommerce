@@ -210,7 +210,7 @@ export function CategoriesManager() {
                   id="category-name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="e.g. Fresh Produce"
+                  placeholder="e.g. Fashion"
                   className="h-11"
                   maxLength={50}
                 />

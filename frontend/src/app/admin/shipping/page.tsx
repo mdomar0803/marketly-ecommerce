@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ShippingManager } from "@/components/admin/shipping-manager";
 
 export const metadata: Metadata = {
-  title: "Shipping | Marketly Admin",
+  title: "Shipping | Tanimshut Admin",
 };
 
 export default function AdminShippingPage() {

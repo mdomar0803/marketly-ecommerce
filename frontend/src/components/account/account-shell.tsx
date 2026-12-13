@@ -170,7 +170,7 @@ function AccountIdentityCard({
           {isVerified ? "Verified" : "Unverified"}
         </span>
         <span className="text-[10px] font-medium text-muted-foreground">
-          Marketly customer
+          Tanimshut customer
         </span>
       </div>
     </div>

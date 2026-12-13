@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Marketly E-Commerce Backend", lifespan=lifespan)
+app = FastAPI(title="Tanimshut E-Commerce Backend", lifespan=lifespan)
 
 # Surfaces the cookie policy and allow-list at boot — the two settings that
 # silently break sign-in when they do not match the deployed frontend origin.
@@ -64,7 +64,7 @@ register_exception_handlers(app)
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to the Marketly E-Commerce API"}
+    return {"message": "Welcome to the Tanimshut E-Commerce API"}
 
 
 @app.get("/health")

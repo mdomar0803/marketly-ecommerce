@@ -52,7 +52,7 @@ async def main() -> None:
 
         for index, (product_id, price, category_slug) in enumerate(rows):
             seed = uuid.UUID(str(product_id)).int
-            brand = BRAND_BY_CATEGORY.get(category_slug or "", "Marketly Select")
+            brand = BRAND_BY_CATEGORY.get(category_slug or "", "Tanimshut Select")
             markup = 1.12 + (seed % 5) * 0.04
             original_price = (
                 round(float(price) * markup, 2) if seed % 7 != 0 else None

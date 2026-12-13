@@ -71,7 +71,7 @@ export function ProfileView() {
       <AccountPageHeader
         eyebrow="Account"
         title="Profile"
-        description="Your identity across Marketly, returned by the account API."
+        description="Your identity across Tanimshut, returned by the account API."
         actions={
           <Button variant="outline" asChild>
             <Link href="/account/security">

@@ -35,7 +35,7 @@ export async function DealsSection() {
         <div>
           <h2 className="text-2xl">Deals Of The Day</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Fresh picks from the catalog, ready to ship.
+            Top picks from the catalog, ready to ship.
           </p>
         </div>
         <Link

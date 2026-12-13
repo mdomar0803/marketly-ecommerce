@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { AccountShell } from "@/components/account/account-shell";
 
 export const metadata: Metadata = {
-  title: "My Account | Marketly",
+  title: "My Account | Tanimshut",
   description:
-    "Your Marketly profile, orders, delivery addresses, and account security.",
+    "Your Tanimshut profile, orders, delivery addresses, and account security.",
   robots: { index: false, follow: false },
 };
 

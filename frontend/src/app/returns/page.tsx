@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { ReturnsContent } from "@/components/legal/returns-content";
 
 export const metadata: Metadata = {
-  title: "Return Policy | Marketly",
+  title: "Return Policy | Tanimshut",
   description:
-    "Return eligibility, timelines, and refund process for Marketly grocery orders.",
+    "Return eligibility, timelines, and refund process for Tanimshut orders.",
 };
 
 export default function ReturnsPage() {

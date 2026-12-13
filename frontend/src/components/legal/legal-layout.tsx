@@ -38,8 +38,8 @@ const supportChannels = [
   {
     icon: Mail,
     label: "Email us",
-    value: "support@marketly.com",
-    href: "mailto:support@marketly.com",
+    value: "support@tanimshut.com",
+    href: "mailto:support@tanimshut.com",
   },
 ];
 
@@ -228,8 +228,8 @@ export function LegalLayout({
                     Ready to shop with confidence?
                   </h2>
                   <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-                    Browse the market and order fresh essentials delivered to your
-                    door.
+                    Browse the catalog and order everyday essentials delivered to
+                    your door.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

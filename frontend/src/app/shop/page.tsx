@@ -4,9 +4,9 @@ import ShopProducts from "@/components/shop/shop-products";
 import ShopSidebar from "@/components/shop/shop-sidebar";
 
 export const metadata: Metadata = {
-  title: "Shop | Marketly",
+  title: "Shop | Tanimshut",
   description:
-    "Browse the full Marketly catalog. Filter by category and price to find fresh groceries and essentials.",
+    "Browse the full Tanimshut catalog. Filter by category and price to find fashion, electronics, and everyday essentials.",
   alternates: { canonical: "/shop" },
 };
 

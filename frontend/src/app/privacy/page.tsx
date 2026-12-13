@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { PrivacyContent } from "@/components/legal/privacy-content";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Marketly",
+  title: "Privacy Policy | Tanimshut",
   description:
-    "How Marketly collects, uses, shares, and protects your personal information.",
+    "How Tanimshut collects, uses, shares, and protects your personal information.",
 };
 
 export default function PrivacyPage() {

@@ -103,7 +103,7 @@ function Logo() {
       </span>
       <div className="leading-tight">
         <p className="font-heading text-lg font-bold tracking-tight text-secondary-foreground">
-          Marketly
+          Tanimshut
         </p>
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-secondary-foreground/50">
           Admin console
@@ -203,7 +203,7 @@ function SidebarFooter({
         </div>
       </div>
       <p className="px-1 text-center text-[10px] font-medium uppercase tracking-wider text-secondary-foreground/30">
-        Marketly commerce suite
+        Tanimshut commerce suite
       </p>
     </div>
   );
@@ -371,7 +371,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <footer className="border-t border-border px-4 py-4 sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-2 text-[11px] text-muted-foreground sm:flex-row">
-            <p>Marketly admin console</p>
+            <p>Tanimshut admin console</p>
             <p className="flex items-center gap-1.5">
               <ShieldCheck className="size-3.5 text-primary" />
               Signed in as {user.email}
