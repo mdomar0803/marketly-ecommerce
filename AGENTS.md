@@ -248,6 +248,8 @@ Served at `http://localhost:3000`. `npm run lint` runs ESLint; `npm run build` r
 
 **Database.** PostgreSQL is required and must be running before the backend boots. Connection details live in `backend/.env`. Schema changes go through Alembic — always generate a migration rather than relying on `SQLModel.metadata.create_all`. `alembic/env.py` imports every model explicitly, so new models must be added to that import list.
 
+**Migrations run on startup.** `app/database/migrations.py` runs `alembic upgrade head` during the FastAPI lifespan (before the first request), so a hosted deploy can never serve code whose models are ahead of the database schema — the failure mode is query-time errors like `column cart_items.created_at does not exist`. A failing migration aborts startup instead of booting against a stale schema. Disable it with `RUN_MIGRATIONS_ON_STARTUP=false` only if the release pipeline migrates as its own step. Manual `alembic upgrade head` is still the way to migrate locally.
+
 ```bash
 alembic revision --autogenerate -m "description"
 alembic upgrade head
