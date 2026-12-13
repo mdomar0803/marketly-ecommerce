@@ -1,12 +1,11 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
 
 import type { HomePageData } from "@/lib/types/home";
+import { baseQuery } from "../api/baseQuery";
 
 export const homeApi = createApi({
   reducerPath: "homeApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000",
-  }),
+  baseQuery,
   keepUnusedDataFor: 300,
   refetchOnReconnect: true,
   endpoints: (builder) => ({

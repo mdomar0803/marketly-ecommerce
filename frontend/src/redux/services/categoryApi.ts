@@ -1,11 +1,10 @@
 import { Category } from "@/lib/types/category";
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQuery } from "../api/baseQuery";
 
 export const categoryApi = createApi({
   reducerPath: "categoryApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000",
-  }),
+  baseQuery,
   keepUnusedDataFor: 600,
   refetchOnReconnect: true,
   endpoints: (builder) => ({
